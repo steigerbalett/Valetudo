@@ -605,6 +605,7 @@ export interface RobotProperties {
 
 export interface ValetudoCustomizations {
     friendlyName: string;
+    mapRotation?: number;
 }
 
 export interface MapSegmentCleaningSettings {
