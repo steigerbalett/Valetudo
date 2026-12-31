@@ -327,7 +327,9 @@ const TotalStatistics = (): React.ReactElement => {
 const SORT_ORDER = {
     "time": 1,
     "area": 2,
-    "count": 3
+    "count": 3,
+    "progress": 4,
+    "drying_time_left": 5
 };
 
 export default TotalStatistics;

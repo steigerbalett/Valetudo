@@ -100,7 +100,9 @@
                       "enum": [
                         "count",
                         "time",
-                        "area"
+                        "area",
+                        "progress",
+                        "drying_time_left"
                       ]
                     }
                   }

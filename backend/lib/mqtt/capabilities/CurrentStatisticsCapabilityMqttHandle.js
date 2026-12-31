@@ -106,6 +106,80 @@ class CurrentStatisticsCapabilityMqttHandle extends CapabilityMqttHandle {
                         })
                     );
                     break;
+
+                case ValetudoDataPoint.TYPES.PROGRESS:
+                    this.registerChild(
+                        new PropertyMqttHandle({
+                            parent: this,
+                            controller: this.controller,
+                            topicName: "progress",
+                            friendlyName: "Current Cleanup Progress",
+                            datatype: DataType.INTEGER,
+                            unit: Unit.PERCENT,
+                            getter: async () => {
+                                return this.controller.hassAnchorProvider.getAnchor(
+                                    HassAnchor.ANCHOR.CURRENT_STATISTICS_PROGRESS
+                                ).getValue();
+                            }
+                        }).also((prop) => {
+                            this.controller.withHass((hass => {
+                                prop.attachHomeAssistantComponent(
+                                    new InLineHassComponent({
+                                        hass: hass,
+                                        robot: this.robot,
+                                        name: this.capability.getType() + "_progress",
+                                        friendlyName: "Current Cleanup Progress",
+                                        componentType: ComponentType.SENSOR,
+                                        autoconf: {
+                                            state_topic: prop.getBaseTopic(),
+                                            icon: "mdi:progress-clock",
+                                            entity_category: EntityCategory.DIAGNOSTIC,
+                                            unit_of_measurement: Unit.PERCENT,
+                                            state_class: StateClass.MEASUREMENT
+                                        }
+                                    })
+                                );
+                            }));
+                        })
+                    );
+                    break;
+
+                case ValetudoDataPoint.TYPES.DRYING_TIME_LEFT:
+                    this.registerChild(
+                        new PropertyMqttHandle({
+                            parent: this,
+                            controller: this.controller,
+                            topicName: "drying_time_left",
+                            friendlyName: "Mop Drying Time Left",
+                            datatype: DataType.INTEGER,
+                            unit: Unit.SECONDS,
+                            getter: async () => {
+                                return this.controller.hassAnchorProvider.getAnchor(
+                                    HassAnchor.ANCHOR.CURRENT_STATISTICS_DRYING_TIME_LEFT
+                                ).getValue();
+                            }
+                        }).also((prop) => {
+                            this.controller.withHass((hass => {
+                                prop.attachHomeAssistantComponent(
+                                    new InLineHassComponent({
+                                        hass: hass,
+                                        robot: this.robot,
+                                        name: this.capability.getType() + "_drying_time_left",
+                                        friendlyName: "Mop Drying Time Left",
+                                        componentType: ComponentType.SENSOR,
+                                        autoconf: {
+                                            state_topic: prop.getBaseTopic(),
+                                            icon: "mdi:heat-wave",
+                                            entity_category: EntityCategory.DIAGNOSTIC,
+                                            unit_of_measurement: Unit.SECONDS,
+                                            device_class: DeviceClass.DURATION
+                                        }
+                                    })
+                                );
+                            }));
+                        })
+                    );
+                    break;
             }
         });
     }
@@ -130,6 +204,8 @@ class CurrentStatisticsCapabilityMqttHandle extends CapabilityMqttHandle {
 const DATA_POINT_TYPE_TO_ANCHOR_ID_MAPPING = {
     [ValetudoDataPoint.TYPES.TIME]: HassAnchor.ANCHOR.CURRENT_STATISTICS_TIME,
     [ValetudoDataPoint.TYPES.AREA]: HassAnchor.ANCHOR.CURRENT_STATISTICS_AREA,
+    [ValetudoDataPoint.TYPES.PROGRESS]: HassAnchor.ANCHOR.CURRENT_STATISTICS_PROGRESS,
+    [ValetudoDataPoint.TYPES.DRYING_TIME_LEFT]: HassAnchor.ANCHOR.CURRENT_STATISTICS_DRYING_TIME_LEFT,
 };
 
 CurrentStatisticsCapabilityMqttHandle.OPTIONAL = true;

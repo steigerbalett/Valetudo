@@ -35,6 +35,7 @@ class DreameMovaV50UltraValetudoRobot extends DreameGen4ValetudoRobot {
                         [stateAttrs.PresetSelectionStateAttribute.MODE.VACUUM_THEN_MOP]: 3,
                     }),
                     highResolutionWaterGrades: true,
+                    reportsProgress: true,
                     miotPostWriteDelay: 300, // Maybe it's a miio thing, but this firmware is slow TODO: this is still not enough??
                 },
                 options,

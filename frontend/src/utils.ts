@@ -181,6 +181,10 @@ export function getFriendlyStatName(stat: ValetudoDataPoint) : string {
             return "Time";
         case "count":
             return "Count";
+        case "progress":
+            return "Progress";
+        case "drying_time_left":
+            return "Mop Drying Left";
     }
 }
 
@@ -192,6 +196,10 @@ export function getHumanReadableStatValue(stat: ValetudoDataPoint): string {
             return convertSecondsToHumans(stat.value, true, false);
         case "count":
             return stat.value.toString();
+        case "progress":
+            return `${stat.value} %`;
+        case "drying_time_left":
+            return convertSecondsToHumans(stat.value, true, false);
     }
 }
 

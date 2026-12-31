@@ -13,7 +13,9 @@
             "enum": [
               "time",
               "area",
-              "count"
+              "count",
+              "progress",
+              "drying_time_left"
             ]
           },
           "value": {
