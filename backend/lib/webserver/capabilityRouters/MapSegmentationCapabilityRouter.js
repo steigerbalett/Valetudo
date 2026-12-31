@@ -25,6 +25,10 @@ class MapSegmentationCapabilityRouter extends CapabilityRouter {
                             options.customOrder = true;
                         }
 
+                        if (req.body.ignoreSegmentSettings === true) {
+                            options.ignoreSegmentSettings = true;
+                        }
+
                         await this.capability.executeSegmentAction(req.body.segment_ids.map(sid => {
                             return new ValetudoMapSegment({
                                 id: sid

@@ -67,6 +67,7 @@ class DreameMapSegmentCleaningSettingsControlCapability extends MapSegmentCleani
         return {
             // While overridden, it is only disabled temporarily
             enabled: this.stored.override ? true : await this.isEnabled(),
+            suspended: this.stored.override !== undefined && Object.keys(this.stored.override).length === 0,
             segments: this.robot.state.map.getSegments().map(segment => {
                 const settings = this.parseRawSettings(rawSettings[segment.id]);
 
@@ -155,9 +156,16 @@ class DreameMapSegmentCleaningSettingsControlCapability extends MapSegmentCleani
     }
 
     /**
+     * @param {{ignoreSegmentSettings?: boolean}} [options]
      * @returns {Promise<Object<string, string>|null>}
      */
-    async getSegmentModes() {
+    async getSegmentModes(options) {
+        if (options?.ignoreSegmentSettings === true) {
+            await this.robot.pollState(); // The presets might have been selected just before this
+
+            return null;
+        }
+
         try {
             const {enabled, segments} = await this.getConfiguration();
 
@@ -173,9 +181,14 @@ class DreameMapSegmentCleaningSettingsControlCapability extends MapSegmentCleani
      * @param {object} context
      * @param {Array<import("../../../entities/core/ValetudoMapSegment")>} context.segments
      * @param {Object<string, string>|null} context.segmentModes
+     * @param {{ignoreSegmentSettings?: boolean}} context.options
      * @returns {Promise<import("../DreameCleanupRunner").CleanupPlan|null>}
      */
-    async getPlan({segments, segmentModes}) {
+    async getPlan({segments, segmentModes, options}) {
+        if (options.ignoreSegmentSettings === true && await this.isEnabled()) {
+            return {getValue: () => SUSPENDED, defaultValue: SUSPENDED};
+        }
+
         if (!segments.some(s => segmentModes?.[s.id] === VACUUM_THEN_MOP)) {
             return null;
         }
@@ -204,7 +217,9 @@ class DreameMapSegmentCleaningSettingsControlCapability extends MapSegmentCleani
      * @returns {Promise<void>}
      */
     async apply(value) {
-        if (value) {
+        if (value === SUSPENDED) {
+            await this.suspend();
+        } else if (value) {
             await this.overrideWithVacuumThenMop(value);
         } else {
             await this.reset();
@@ -239,6 +254,23 @@ class DreameMapSegmentCleaningSettingsControlCapability extends MapSegmentCleani
         }
 
         throw new Error("The robot did not confirm the settings for vacuuming and then mopping");
+    }
+
+    /**
+     * Have the firmware use the globally selected presets for everything that is cleaned until reset() is called
+     *
+     * @returns {Promise<void>}
+     */
+    async suspend() {
+        if (!this.stored.override) {
+            this.store({override: {}}); // The global presets stay as they are, so there's nothing to restore apart from the switch
+        }
+
+        await this.setEnabled(false);
+
+        if (await this.isEnabled()) {
+            throw new Error("The robot did not confirm that the settings of the segments should not be used");
+        }
     }
 
     /**
@@ -497,6 +529,7 @@ const MODES = Object.freeze({
 });
 
 const VACUUM_THEN_MOP = PresetSelectionStateAttribute.MODE.VACUUM_THEN_MOP;
+const SUSPENDED = "suspended";
 const CONFIG_KEY = "segmentCleaningSettings";
 
 const LEGACY_WATER_GRADES = Object.freeze({1: 5, 2: 16, 3: 27});

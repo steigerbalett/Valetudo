@@ -179,6 +179,7 @@ export interface MapSegmentationActionRequestParameters {
     segment_ids: string[];
     iterations?: number;
     customOrder?: boolean;
+    ignoreSegmentSettings?: boolean;
 }
 
 export interface MapSegmentEditJoinRequestParameters {
@@ -616,6 +617,7 @@ export interface MapSegmentCleaningSettings {
 
 export interface MapSegmentCleaningSettingsConfiguration {
     enabled: boolean;
+    suspended?: boolean;
     segments: Array<MapSegmentCleaningSettings>;
 }
 

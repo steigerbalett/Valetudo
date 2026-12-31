@@ -60,5 +60,6 @@ module.exports = MapSegmentCleaningSettingsControlCapability;
 /**
  * @typedef {object} MapSegmentCleaningSettingsConfiguration
  * @property {boolean} enabled Use the settings of the segments instead of the global ones
+ * @property {boolean} [suspended] They are enabled but not used for what is being cleaned right now
  * @property {Array<MapSegmentCleaningSettings>} segments
  */

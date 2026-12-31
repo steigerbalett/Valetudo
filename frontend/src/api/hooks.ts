@@ -474,14 +474,19 @@ export const useBasicControlMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (command: BasicControlCommand) => {
-            return sendBasicControlCommand(command).then(fetchStateAttributes);
+        mutationFn: ({command, ignoreSegmentSettings}: {command: BasicControlCommand, ignoreSegmentSettings?: boolean}) => {
+            return sendBasicControlCommand(command, ignoreSegmentSettings).then(fetchStateAttributes);
         },
         onError: useOnCommandError(Capability.BasicControl),
-        onSuccess: (data) => {
+        onSuccess: (data, {ignoreSegmentSettings}) => {
             queryClient.setQueryData<RobotAttribute[]>([QueryKey.Attributes], data, {
                 updatedAt: Date.now(),
             });
+            if (ignoreSegmentSettings) {
+                queryClient.invalidateQueries({queryKey: [QueryKey.MapSegmentCleaningSettings]}).catch(() => {
+                    /* intentional */
+                });
+            }
         },
     });
 };
@@ -572,6 +577,11 @@ export const useCleanSegmentsMutation = (
             queryClient.setQueryData<RobotAttribute[]>([QueryKey.Attributes], data, {
                 updatedAt: Date.now(),
             });
+            if (args[0].ignoreSegmentSettings) {
+                queryClient.invalidateQueries({queryKey: [QueryKey.MapSegmentCleaningSettings]}).catch(() => {
+                    /* intentional */
+                });
+            }
             await options?.onSuccess?.(data, ...args);
         },
     });
@@ -1582,12 +1592,16 @@ export const useValetudoCustomizationsMutation = () => {
     });
 };
 
-export const useMapSegmentCleaningSettingsQuery = () => {
+export const useMapSegmentCleaningSettingsQuery = (enabled = true) => {
     return useQuery({
         queryKey: [QueryKey.MapSegmentCleaningSettings],
         queryFn: fetchMapSegmentCleaningSettings,
 
-        staleTime: 0
+        enabled: enabled,
+        staleTime: 0,
+        refetchInterval: (query) => {
+            return query.state.data?.suspended ? 15_000 : false;
+        }
     });
 };
 

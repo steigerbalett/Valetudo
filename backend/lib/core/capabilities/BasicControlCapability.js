@@ -22,9 +22,11 @@ class BasicControlCapability extends Capability {
      * Also resume if paused
      *
      * @abstract
+     * @param {object} [options]
+     * @param {boolean} [options.ignoreSegmentSettings] Use the global presets even if segments have their own settings
      * @returns {Promise<void>}
      */
-    async start() {
+    async start(options) {
         throw new NotImplementedError();
     }
 

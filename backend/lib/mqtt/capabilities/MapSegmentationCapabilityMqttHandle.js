@@ -39,6 +39,10 @@ class MapSegmentationCapabilityMqttHandle extends CapabilityMqttHandle {
                         requestOptions.customOrder = true;
                     }
 
+                    if (reqSegments.ignoreSegmentSettings === true) {
+                        requestOptions.ignoreSegmentSettings = true;
+                    }
+
                     const robotSegments = await this.capability.getSegments();
                     const segments = [];
 

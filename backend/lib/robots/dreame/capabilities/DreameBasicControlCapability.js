@@ -33,10 +33,15 @@ class DreameBasicControlCapability extends BasicControlCapability {
         this.miot_actions = options.miot_actions;
     }
 
-    async start() {
+    /**
+     * @param {object} [options]
+     * @param {boolean} [options.ignoreSegmentSettings]
+     * @returns {Promise<void>}
+     */
+    async start(options) {
         await this.robot.cleanupRunner.start(async () => {
             await this.robot.miotHelper.executeAction(this.miot_actions.start.siid, this.miot_actions.start.aiid);
-        });
+        }, options);
     }
 
     async stop() {

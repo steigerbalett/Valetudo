@@ -4,6 +4,7 @@ import {Box, Button, CircularProgress, Container, Grid2, Typography} from "@mui/
 import {ActionButton} from "../../Styled";
 import IntegrationHelpDialog from "../../../components/IntegrationHelpDialog";
 import {useLongPress} from "use-long-press";
+import {useOneTimeSettings} from "../../../hooks/useOneTimeSettings";
 import {IterationsIcon} from "../../../assets/icon_components/IterationsIcon";
 import {
     Clear as ClearIcon,
@@ -34,11 +35,15 @@ const SegmentActions = (
     const {data: status} = useRobotStatusQuery((state) => {
         return state.value;
     });
+    const {active: oneTimeSettingsActive, setRequested: setOneTimeSettingsRequested} = useOneTimeSettings();
     const {
         mutate: executeSegmentAction,
         isPending: segmentActionExecuting
     } = useCleanSegmentsMutation({
-        onSuccess: onClear,
+        onSuccess: () => {
+            setOneTimeSettingsRequested(false);
+            onClear();
+        },
     });
 
     const canClean = status === "idle" || status === "docked" || status === "paused" || status === "returning" || status === "error";
@@ -52,20 +57,22 @@ const SegmentActions = (
         executeSegmentAction({
             segment_ids: segments,
             iterations: iterationCount,
-            customOrder: mapSegmentationProperties?.customOrderSupport
+            customOrder: mapSegmentationProperties?.customOrderSupport,
+            ignoreSegmentSettings: oneTimeSettingsActive
         });
-    }, [canClean, didSelectSegments, executeSegmentAction, segments, iterationCount, mapSegmentationProperties]);
+    }, [canClean, didSelectSegments, executeSegmentAction, segments, iterationCount, mapSegmentationProperties, oneTimeSettingsActive]);
 
     const handleLongClick = React.useCallback(() => {
         setIntegrationHelpDialogPayload(JSON.stringify({
             action: "start_segment_action",
             segment_ids: segments,
             iterations: iterationCount ?? 1,
-            customOrder: mapSegmentationProperties?.customOrderSupport ?? false
+            customOrder: mapSegmentationProperties?.customOrderSupport ?? false,
+            ...(oneTimeSettingsActive ? {ignoreSegmentSettings: true} : {})
         }, null, 2));
 
         setIntegrationHelpDialogOpen(true);
-    }, [segments, iterationCount, mapSegmentationProperties]);
+    }, [segments, iterationCount, mapSegmentationProperties, oneTimeSettingsActive]);
 
     const setupClickHandlers = useLongPress(
         handleLongClick,

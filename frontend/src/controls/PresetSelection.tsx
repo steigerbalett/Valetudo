@@ -7,6 +7,7 @@ import {
     Slider,
     sliderClasses,
     styled,
+    Switch,
     Typography,
 } from "@mui/material";
 import React from "react";
@@ -17,14 +18,13 @@ import {
     RobotAttributeClass,
     usePresetSelectionMutation,
     usePresetSelectionsQuery,
-    useMapSegmentCleaningSettingsQuery,
     useRobotAttributeQuery,
 } from "../api";
 import {ExpandLess as CloseIcon, ExpandMore as OpenIcon} from "@mui/icons-material";
 import LoadingFade from "../components/LoadingFade";
-import {useCapabilitiesSupported} from "../CapabilitiesProvider";
 import {Link} from "react-router-dom";
 import {useCommittingSlider} from "../hooks/useCommittingSlider";
+import {useOneTimeSettings} from "../hooks/useOneTimeSettings";
 import {getPresetIconOrLabel, presetFriendlyNames, sortPresets} from "../presetUtils";
 import {Mark} from "@mui/material/Slider/useSlider.types";
 
@@ -62,17 +62,40 @@ export interface PresetSelectionProps {
 }
 
 const RoomSettingsHint = (): React.ReactElement | null => {
-    const {data: roomSettings} = useMapSegmentCleaningSettingsQuery();
+    const {available, active, inUse, setRequested} = useOneTimeSettings();
 
-    if (!roomSettings?.enabled) {
+    if (!available) {
         return null;
     }
 
+    const roomSettingsLink = <Link to="/options/robot/room_settings" style={{color: "inherit"}}>Room Settings</Link>;
+
+    if (inUse) {
+        return (
+            <Typography variant="caption" color="info" component="div" sx={{pb: 1}}>
+                The current cleanup uses this mode, fan speed and water grade instead of the {roomSettingsLink}
+            </Typography>
+        );
+    }
+
     return (
-        <Typography variant="caption" color="warning" component="div" sx={{pb: 1}}>
-            Rooms are cleaned with their own <Link to="/options/robot/room_settings" style={{color: "inherit"}}>Room Settings</Link> instead of
-            this mode, fan speed and water grade
-        </Typography>
+        <Box sx={{display: "flex", alignItems: "center", justifyContent: "space-between", pb: 0.5}}>
+            <Typography variant="caption" color={active ? "info" : "warning"} component="div">
+                {
+                    active ?
+                        <>The next cleanup started here uses this mode, fan speed and water grade instead of the {roomSettingsLink}</> :
+                        <>Rooms are cleaned with their own {roomSettingsLink}. Turn this on to use the settings here for the next cleanup</>
+                }
+            </Typography>
+            <Switch
+                size="small"
+                checked={active}
+                onChange={(e) => {
+                    setRequested(e.target.checked);
+                }}
+                slotProps={{input: {"aria-label": "Use these settings for the next cleanup"}}}
+            />
+        </Box>
     );
 };
 
@@ -80,7 +103,7 @@ const PresetSelectionControl = (props: PresetSelectionProps): React.ReactElement
     const [presetSelectionSliderOpen, setPresetSelectionSliderOpen] = React.useState(false);
 
     const { capability, label, icon } = props;
-    const [roomSettingsSupported] = useCapabilitiesSupported(Capability.MapSegmentCleaningSettingsControl);
+    const {available: oneTimeSettingsAvailable, inUse: oneTimeSettingsInUse, setRequested: setOneTimeSettingsRequested} = useOneTimeSettings();
     const { data: preset } = useRobotAttributeQuery(
         RobotAttributeClass.PresetSelectionState,
         (attributes) => {
@@ -122,6 +145,10 @@ const PresetSelectionControl = (props: PresetSelectionProps): React.ReactElement
             const level = filteredPresets[value];
             if (level !== preset?.value) {
                 selectPreset(level);
+
+                if (oneTimeSettingsAvailable && !oneTimeSettingsInUse) {
+                    setOneTimeSettingsRequested(true);
+                }
             }
         },
         5_000
@@ -239,7 +266,7 @@ const PresetSelectionControl = (props: PresetSelectionProps): React.ReactElement
                         }}>
                             {body}
                         </Grid2>
-                        {roomSettingsSupported && capability === Capability.OperationModeControl && <RoomSettingsHint/>}
+                        {capability === Capability.OperationModeControl && <RoomSettingsHint/>}
                     </Box>
                 </Grid2>
             </Paper>

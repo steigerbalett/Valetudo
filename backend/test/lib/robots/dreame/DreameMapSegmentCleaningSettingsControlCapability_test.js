@@ -8,7 +8,8 @@ const DreameMapSegmentCleaningSettingsControlCapability = require("../../../../l
 const DreameMiotHelper = require("../../../../lib/robots/dreame/DreameMiotHelper");
 const Logger = require("../../../../lib/Logger");
 const stateAttrs = require("../../../../lib/entities/state/attributes");
-const {FakeDreameRobot, segments, waitFor} = require("./util/FakeDreameRobot");
+const {FakeDreameRobot, segments, TIMING, waitFor} = require("./util/FakeDreameRobot");
+const {sleep} = require("../../../../lib/utils/misc");
 
 Logger.setLogLevel("error");
 
@@ -86,6 +87,7 @@ describe("DreameMapSegmentCleaningSettingsControlCapability", () => {
 
         assert.deepStrictEqual(await robot.capability.getConfiguration(), {
             enabled: true,
+            suspended: false,
             segments: [
                 {id: "1", name: "Kitchen", mode: "vacuum", fanSpeed: "max", waterGrade: "high", iterations: 2},
                 {id: "2", name: undefined, mode: "vacuum_and_mop", fanSpeed: "medium", waterGrade: "medium", iterations: 1}
@@ -283,6 +285,84 @@ describe("DreameMapSegmentCleaningSettingsControlCapability", () => {
             restarted.cleanupRunner.handleAbort();
             await waitFor(() => restarted.settingsControl.stored.override === undefined);
             assertRestored(restarted);
+        });
+
+        describe("ignoring the settings of the segments once", () => {
+            const IGNORE = {ignoreSegmentSettings: true};
+            const getMopRobot = async (ids) => {
+                const robot = await getRobot(ids);
+                robot.selected.operation_mode = "mop"; // The state doesn't know about this yet
+                return robot;
+            };
+            const assertUsedAgain = async (robot) => {
+                await waitFor(() => robot.settingsControl.stored.override === undefined);
+                assert.strictEqual(robot.props["4.26"], 1);
+                assert.deepStrictEqual(robot.selected, {operation_mode: "mop", fan_speed: "high", water_grade: "low"});
+            };
+
+            it("applies to a single segment cleanup", async () => {
+                const robot = await getMopRobot(["1"]);
+
+                await robot.segmentation.executeSegmentAction(segments("1", "2"), IGNORE);
+                assert.deepStrictEqual(robot.log, ["clean 1,2 mop high low"]);
+                const during = await robot.settingsControl.getConfiguration();
+                assert.strictEqual(during.enabled, true);
+                assert.strictEqual(during.suspended, true);
+
+                await robot.finish();
+                await assertUsedAgain(robot);
+                assert.strictEqual((await robot.settingsControl.getConfiguration()).suspended, false);
+
+                await robot.segmentation.executeSegmentAction(segments("2"));
+                assert.deepStrictEqual(robot.log.slice(1), ["clean 2 own"]);
+                await robot.finish();
+            });
+
+            it("applies to a full cleanup", async () => {
+                const robot = await getMopRobot(["1"]);
+
+                await robot.basic.start(IGNORE);
+                assert.deepStrictEqual(robot.log, ["full mop high low"]);
+                await robot.finish();
+                await assertUsedAgain(robot);
+            });
+
+            it("ends if stopped in the room or if the robot does not start", async () => {
+                const stopped = await getMopRobot([]);
+                await stopped.segmentation.executeSegmentAction(segments("1"), IGNORE);
+                await stopped.basic.stop();
+                stopped.ephemeralState.taskStatus = 0;
+                stopped.setStatus("idle");
+                await assertUsedAgain(stopped);
+
+                const failed = await getMopRobot([]);
+                failed.segmentation.startSegmentAction = async () => {
+                    throw new Error("nope");
+                };
+                await assert.rejects(failed.segmentation.executeSegmentAction(segments("1"), IGNORE), /nope/);
+                await assertUsedAgain(failed);
+            });
+
+            it("continues after a pause", async () => {
+                const robot = await getMopRobot([]);
+                await robot.segmentation.executeSegmentAction(segments("1"), IGNORE);
+                robot.setStatus("paused");
+                await sleep(TIMING.tick * 5);
+                await robot.basic.start();
+                assert.deepStrictEqual(robot.log.slice(1), ["full mop high low"]);
+                await robot.finish();
+                await assertUsedAgain(robot);
+            });
+
+            it("changes nothing if the segments don't have their own settings", async () => {
+                const robot = await getMopRobot([]);
+                robot.props["4.26"] = 0;
+                await robot.segmentation.executeSegmentAction(segments("1"), IGNORE);
+                assert.deepStrictEqual(robot.log, ["clean 1 mop high low"]);
+                await robot.finish();
+                await sleep(TIMING.tick * 5);
+                assert.strictEqual(robot.props["4.26"], 0);
+            });
         });
     });
 });

@@ -9,6 +9,12 @@ ignored for these rooms. Zone cleanups are not affected.
 
 If you just want to use the same settings everywhere, leave this disabled.
 
+### Different settings for a single cleanup
+
+To, for example, only mop the kitchen once, change the mode, fan speed or water grade on the home page and start the cleanup
+there. Valetudo then uses what is selected on the home page, including the passes, for just that cleanup.
+The switch below the mode shows and controls that. Afterwards, the Room Settings are used again.
+
 ### Vacuum then Mop
 
 The firmware does not offer this for individual rooms. Valetudo therefore cleans these rooms in a separate run, for which it

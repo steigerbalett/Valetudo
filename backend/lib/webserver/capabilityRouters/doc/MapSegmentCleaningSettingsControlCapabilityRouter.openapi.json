@@ -53,6 +53,10 @@
                         }
                       }
                     }
+                  },
+                  "suspended": {
+                    "type": "boolean",
+                    "description": "They are enabled but not used for what is being cleaned right now"
                   }
                 }
               }

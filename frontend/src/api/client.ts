@@ -262,12 +262,14 @@ export const updatePresetSelection = async (
 
 export type BasicControlCommand = "start" | "stop" | "pause" | "home";
 export const sendBasicControlCommand = async (
-    command: BasicControlCommand
+    command: BasicControlCommand,
+    ignoreSegmentSettings?: boolean
 ): Promise<void> => {
     await valetudoAPI.put(
         `/robot/capabilities/${Capability.BasicControl}`,
         {
             action: command,
+            ...(ignoreSegmentSettings ? {ignoreSegmentSettings: true} : {})
         }
     );
 };
@@ -332,7 +334,8 @@ export const sendCleanSegmentsCommand = async (
             action: "start_segment_action",
             segment_ids: parameters.segment_ids,
             iterations: parameters.iterations ?? 1,
-            customOrder: parameters.customOrder ?? false
+            customOrder: parameters.customOrder ?? false,
+            ...(parameters.ignoreSegmentSettings ? {ignoreSegmentSettings: true} : {})
         }
     );
 };
