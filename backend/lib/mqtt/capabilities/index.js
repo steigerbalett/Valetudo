@@ -10,6 +10,8 @@ module.exports = {
     KeyLockCapabilityMqttHandle: require("./KeyLockCapabilityMqttHandle"),
     LocateCapabilityMqttHandle: require("./LocateCapabilityMqttHandle"),
     MapSegmentationCapabilityMqttHandle: require("./MapSegmentationCapabilityMqttHandle"),
+    MopDockCleanManualTriggerCapabilityMqttHandle: require("./MopDockCleanManualTriggerCapabilityMqttHandle"),
+    MopDockDryManualTriggerCapabilityMqttHandle: require("./MopDockDryManualTriggerCapabilityMqttHandle"),
     ObstacleAvoidanceControlCapabilityMqttHandle: require("./ObstacleAvoidanceControlCapabilityMqttHandle"),
     PetObstacleAvoidanceControlCapabilityMqttHandle: require("./PetObstacleAvoidanceControlCapabilityMqttHandle"),
     PresetSelectionCapabilityMqttHandle: require("./PresetSelectionCapabilityMqttHandle"),

@@ -23,6 +23,8 @@ const CAPABILITY_TYPE_TO_HANDLE_MAPPING = {
     [capabilities.PetObstacleAvoidanceControlCapability.TYPE]: capabilityHandles.PetObstacleAvoidanceControlCapabilityMqttHandle,
     [capabilities.CarpetModeControlCapability.TYPE]: capabilityHandles.CarpetModeControlCapabilityMqttHandle,
     [capabilities.CarpetSensorModeControlCapability.TYPE]: capabilityHandles.CarpetSensorModeControlCapabilityMqttHandle,
+    [capabilities.MopDockCleanManualTriggerCapability.TYPE]: capabilityHandles.MopDockCleanManualTriggerCapabilityMqttHandle,
+    [capabilities.MopDockDryManualTriggerCapability.TYPE]: capabilityHandles.MopDockDryManualTriggerCapabilityMqttHandle,
 };
 
 const STATUS_ATTR_TO_HANDLE_MAPPING = [
