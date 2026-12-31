@@ -14,6 +14,7 @@ module.exports = {
     DoNotDisturbCapability: require("./DoNotDisturbCapability"),
     DuststreamingCapability: require("./DuststreamingCapability"),
     FanSpeedControlCapability: require("./FanSpeedControlCapability"),
+    FloorDetergentControlCapability: require("./FloorDetergentControlCapability"),
     FloorMaterialDirectionAwareNavigationControlCapability: require("./FloorMaterialDirectionAwareNavigationControlCapability"),
     GoToLocationCapability: require("./GoToLocationCapability"),
     HighResolutionManualControlCapability: require("./HighResolutionManualControlCapability"),

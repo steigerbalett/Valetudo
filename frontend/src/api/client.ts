@@ -21,6 +21,10 @@ import {
     ConsumableProperties,
     ConsumableState,
     DoNotDisturbConfiguration,
+    FloorDetergentConfiguration,
+    FloorDetergentControlProperties,
+    FloorDetergentDiagnostics,
+    FloorDetergentStatus,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
     LogLevelResponse,
@@ -1163,6 +1167,48 @@ export const sendValetudoCustomizations = async (customizations: ValetudoCustomi
         });
 };
 
+
+export const fetchFloorDetergentConfiguration = async (): Promise<FloorDetergentConfiguration> => {
+    return valetudoAPI
+        .get<FloorDetergentConfiguration>(`/robot/capabilities/${Capability.FloorDetergentControl}`)
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendFloorDetergentConfiguration = async (configuration: FloorDetergentConfiguration): Promise<void> => {
+    return valetudoAPI
+        .put(`/robot/capabilities/${Capability.FloorDetergentControl}`, configuration)
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not send floor detergent configuration");
+            }
+        });
+};
+
+export const fetchFloorDetergentStatus = async (): Promise<FloorDetergentStatus> => {
+    return valetudoAPI
+        .get<FloorDetergentStatus>(`/robot/capabilities/${Capability.FloorDetergentControl}/status`)
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const fetchFloorDetergentDiagnostics = async (): Promise<FloorDetergentDiagnostics> => {
+    return valetudoAPI
+        .get<FloorDetergentDiagnostics>(`/robot/capabilities/${Capability.FloorDetergentControl}/diagnostics`)
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const fetchFloorDetergentProperties = async (): Promise<FloorDetergentControlProperties> => {
+    return valetudoAPI
+        .get<FloorDetergentControlProperties>(`/robot/capabilities/${Capability.FloorDetergentControl}/properties`)
+        .then(({data}) => {
+            return data;
+        });
+};
 
 export const sendCarpetSensorMode = async (payload: CarpetSensorModePayload): Promise<void> => {
     return valetudoAPI

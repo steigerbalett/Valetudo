@@ -7,6 +7,8 @@ import {
     useRobotAttributeQuery,
     useRobotStatusQuery,
     useRobotInformationQuery,
+    useFloorDetergentConfigurationQuery,
+    useFloorDetergentStatusQuery,
     DockComponentStateAttributeType,
     DockComponentStateAttributeValue
 } from "../api";
@@ -73,8 +75,35 @@ const DOCK_COMPONENT_ORDER: DockComponentStateAttributeType[] = [
     "dustbag"
 ];
 
+// The firmware only reports a shared status for both tanks. What we do know for each of them is if it is switched on
+const DetergentTankTiles = () => {
+    const palette = useValetudoColorsInverse();
+    const {data: configuration} = useFloorDetergentConfigurationQuery();
+    const {data: status} = useFloorDetergentStatusQuery();
+
+    return (
+        <>
+            {(["a", "b"] as const).map(tank => {
+                const value = status?.firmware[tank === "a" ? "tankA" : "tankB"] ?? null;
+                const label = configuration?.tanks[tank].label.trim();
+
+                return (
+                    <DockComponentTile
+                        key={tank}
+                        label={`Tank ${tank.toUpperCase()}${label ? ` (${label})` : ""}`}
+                        icon={DockComponentDetergent}
+                        statusText={value === null ? "Unknown" : value > 0 ? "On" : "Off"}
+                        statusColor={value === null ? palette.purple : value > 0 ? palette.green : "text.secondary"}
+                    />
+                );
+            })}
+        </>
+    );
+};
+
 const DockComponents = ({ supportedTypes, dockComponents }: { supportedTypes: DockComponentStateAttributeType[], dockComponents: any[] }) => {
     const palette = useValetudoColorsInverse();
+    const [floorDetergentSupported] = useCapabilitiesSupported(Capability.FloorDetergentControl);
 
     const components = React.useMemo(() => {
         return supportedTypes
@@ -200,6 +229,7 @@ const DockComponents = ({ supportedTypes, dockComponents }: { supportedTypes: Do
                             />
                         );
                     })}
+                    {floorDetergentSupported && <DetergentTankTiles/>}
                 </Grid2>
             </Box>
         </Paper>

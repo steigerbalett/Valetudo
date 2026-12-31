@@ -69,6 +69,7 @@ import {
     Lock as KeyLockIcon,
     MiscellaneousServices as SystemIcon,
     NotListedLocation as LocateIcon,
+    Opacity as FloorDetergentIcon,
     Pets as PetObstacleAvoidanceControlIcon,
     Photo as ObstacleImagesIcon,
     RoundaboutRight as CollisionAvoidantNavigationControlIcon,
@@ -1019,6 +1020,7 @@ const RobotOptions = (): React.ReactElement => {
         mopDockMopAutoDryingControlSupported,
         mopDockMopDryingTimeControlSupported,
         mopDockMopWashTemperatureControlSupported,
+        floorDetergentControlSupported,
 
         keyLockControlCapabilitySupported,
 
@@ -1050,6 +1052,7 @@ const RobotOptions = (): React.ReactElement => {
         Capability.MopDockMopAutoDryingControl,
         Capability.MopDockMopDryingTimeControl,
         Capability.MopDockMopWashTemperatureControl,
+        Capability.FloorDetergentControl,
 
         Capability.KeyLock,
 
@@ -1234,6 +1237,18 @@ const RobotOptions = (): React.ReactElement => {
             items.push(<MopDockMopDryingTimeControlCapabilitySelectListMenuItem key="mopDockMopDryingTimeControl"/>);
         }
 
+        if (floorDetergentControlSupported) {
+            items.push(
+                <LinkListMenuItem
+                    key="floorDetergentControl"
+                    url="/options/robot/floor_detergents"
+                    primaryLabel="Floor Detergents"
+                    secondaryLabel="Select which detergent tank to use for which floor material"
+                    icon={<FloorDetergentIcon/>}
+                />
+            );
+        }
+
         return items;
     }, [
         autoEmptyDockAutoEmptyIntervalControlCapabilitySupported,
@@ -1241,6 +1256,7 @@ const RobotOptions = (): React.ReactElement => {
         mopDockMopWashTemperatureControlSupported,
         mopDockMopAutoDryingControlSupported,
         mopDockMopDryingTimeControlSupported,
+        floorDetergentControlSupported,
     ]);
 
     const miscListItems = React.useMemo(() => {
