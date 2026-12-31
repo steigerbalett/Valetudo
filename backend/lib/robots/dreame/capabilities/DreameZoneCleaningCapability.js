@@ -37,6 +37,8 @@ class DreameZoneCleaningCapability extends ZoneCleaningCapability {
     }
 
     async start(options) {
+        await this.robot.cleanupRunner.handleOtherCleanup();
+
         const FanSpeedStateAttribute = this.robot.state.getFirstMatchingAttribute({
             attributeClass: entities.state.attributes.PresetSelectionStateAttribute.name,
             attributeType: entities.state.attributes.PresetSelectionStateAttribute.TYPE.FAN_SPEED

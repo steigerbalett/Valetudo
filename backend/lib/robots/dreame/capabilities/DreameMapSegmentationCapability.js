@@ -48,6 +48,20 @@ class DreameMapSegmentationCapability extends MapSegmentationCapability {
      * @returns {Promise<void>}
      */
     async executeSegmentAction(segments, options) {
+        await this.robot.cleanupRunner.cleanSegments(segments, (s, overrides) => {
+            return this.startSegmentAction(s, {...options, ...overrides});
+        });
+    }
+
+    /**
+     *
+     * @param {Array<import("../../../entities/core/ValetudoMapSegment")>} segments
+     * @param {object} [options]
+     * @param {number} [options.iterations]
+     * @param {boolean} [options.customOrder]
+     * @returns {Promise<void>}
+     */
+    async startSegmentAction(segments, options) {
         const FanSpeedStateAttribute = this.robot.state.getFirstMatchingAttribute({
             attributeClass: entities.state.attributes.PresetSelectionStateAttribute.name,
             attributeType: entities.state.attributes.PresetSelectionStateAttribute.TYPE.FAN_SPEED

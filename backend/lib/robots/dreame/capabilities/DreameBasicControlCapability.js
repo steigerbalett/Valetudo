@@ -34,10 +34,14 @@ class DreameBasicControlCapability extends BasicControlCapability {
     }
 
     async start() {
-        await this.robot.miotHelper.executeAction(this.miot_actions.start.siid, this.miot_actions.start.aiid);
+        await this.robot.cleanupRunner.start(async () => {
+            await this.robot.miotHelper.executeAction(this.miot_actions.start.siid, this.miot_actions.start.aiid);
+        });
     }
 
     async stop() {
+        this.robot.cleanupRunner.handleAbort();
+
         await this.robot.miotHelper.executeAction(this.miot_actions.stop.siid, this.miot_actions.stop.aiid);
     }
 
@@ -46,6 +50,8 @@ class DreameBasicControlCapability extends BasicControlCapability {
     }
 
     async home() {
+        this.robot.cleanupRunner.handleAbort();
+
         await this.robot.miotHelper.executeAction(this.miot_actions.home.siid, this.miot_actions.home.aiid);
     }
 }
