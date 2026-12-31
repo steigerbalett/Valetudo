@@ -4,6 +4,7 @@ const Logger = require("../../Logger");
 const LinuxWifiScanCapability = require("../common/linuxCapabilities/LinuxWifiScanCapability");
 const miioCapabilities = require("../common/miioCapabilities");
 
+const DreameCleanupRunner = require("./DreameCleanupRunner");
 const DreameMapParser = require("./DreameMapParser");
 const DreameMiotHelper = require("./DreameMiotHelper");
 
@@ -45,6 +46,7 @@ class DreameValetudoRobot extends MiioValetudoRobot {
 
         this.operationModes = options.operationModes ?? {};
         this.miotServices = options.miotServices;
+        this.cleanupRunner = new DreameCleanupRunner({robot: this});
 
         this.registerCapability(new miioCapabilities.MiioWifiConfigurationCapability({
             robot: this,
