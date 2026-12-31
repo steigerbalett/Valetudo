@@ -1,0 +1,57 @@
+name: "Fork: Sync with Valetudo"
+
+# Looks for a new release of Valetudo once per day and merges it if possible
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: fork-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+    steps:
+      # GitHub disables scheduled workflows after 60 days without any activity in the repository
+      - name: Keep the schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/fork_sync.yml/enable"
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          # The default token is not allowed to push changes to workflows, which are a part of some Valetudo releases
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.x"
+          cache: npm
+      - name: Merge the newest release
+        id: sync
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          util/fork/sync_upstream.sh util/fork/check.sh
+      # Pushes done with the default token don't start other workflows
+      - name: Start the release
+        if: steps.sync.outputs.result == 'merged'
+        env:
+          HAS_SYNC_TOKEN: ${{ secrets.SYNC_TOKEN != '' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$HAS_SYNC_TOKEN" != "true" ]; then
+            gh workflow run fork_release.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
+      # GitHub sends a mail for failed workflows
+      - name: Ask for help
+        if: steps.sync.outputs.result == 'conflict' || steps.sync.outputs.result == 'failed'
+        run: exit 1

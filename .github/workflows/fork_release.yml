@@ -1,0 +1,67 @@
+name: "Fork: Release"
+
+# Builds a release for everything that gets pushed to main
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto: drafts until the first release for a new Valetudo version was published"
+        type: choice
+        options: ["auto", "draft", "publish"]
+        default: "auto"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      # The commit id shown in Valetudo is read from .git/HEAD
+      - run: git checkout --detach
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.x"
+          cache: npm
+      - name: Install and check
+        run: util/fork/check.sh
+      - name: Determine version
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          util/fork/prepare_release.sh build/release "${MODE#auto}"
+          npm pkg set "version=$(cat build/release/version)"
+      - run: npm run build --workspace=frontend
+      - run: npm run build_armv7 --workspace=backend
+      - run: npm run build_armv7_lowmem --workspace=backend
+      - run: npm run build_aarch64 --workspace=backend
+      - run: npm run build_openapi_schema
+      - run: npm run upx
+      - run: npm run build_release_manifest
+      - name: Create release
+        run: |
+          mkdir build/release/assets
+          for suffix in "" ".upx"; do
+            cp "build/armv7/valetudo$suffix" "build/release/assets/valetudo-armv7$suffix"
+            cp "build/armv7/valetudo-lowmem$suffix" "build/release/assets/valetudo-armv7-lowmem$suffix"
+            cp "build/aarch64/valetudo$suffix" "build/release/assets/valetudo-aarch64$suffix"
+          done
+          cp build/valetudo_release_manifest.json build/valetudo.openapi.schema.json build/release/assets/
+
+          version="$(cat build/release/version)"
+          gh release create "$version" build/release/assets/* \
+            --target "$GITHUB_SHA" \
+            --title "MOVA 50 DE SBMOD $version" \
+            --notes-file build/release/notes.md \
+            --draft="$(cat build/release/draft)"
+          echo "$version (draft: $(cat build/release/draft))" >> "$GITHUB_STEP_SUMMARY"
