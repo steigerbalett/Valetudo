@@ -22,6 +22,7 @@ module.exports = {
     DreameCurrentStatisticsCapability: require("./DreameCurrentStatisticsCapability"),
     DreameDoNotDisturbCapability: require("./DreameDoNotDisturbCapability"),
     DreameFanSpeedControlCapability: require("./DreameFanSpeedControlCapability"),
+    DreameFloorDetergentControlCapability: require("./DreameFloorDetergentControlCapability"),
     DreameFloorMaterialDirectionAwareNavigationControlCapability: require("./DreameFloorMaterialDirectionAwareNavigationControlCapability"),
     DreameHighResolutionManualControlCapability: require("./DreameHighResolutionManualControlCapability"),
     DreameKeyLockCapability: require("./DreameKeyLockCapability"),

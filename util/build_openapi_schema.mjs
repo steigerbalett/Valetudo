@@ -63,6 +63,7 @@ const options = {
             {name: "PetObstacleAvoidanceControlCapability", description: "Pet obstacle avoidance control capability"},
             {name: "CarpetSensorModeControlCapability", description: "Carpet sensor mode control capability"},
             {name: "CollisionAvoidantNavigationControlCapability", description: "Collision avoidant navigation control capability"},
+            {name: "FloorDetergentControlCapability", description: "Floor detergent control capability"},
             {name: "TotalStatisticsCapability", description: "Total statistics capability"},
             {name: "CurrentStatisticsCapability", description: "Current statistics capability"},
         ],

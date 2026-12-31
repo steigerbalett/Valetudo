@@ -15,6 +15,7 @@ export enum Capability {
     CurrentStatistics = "CurrentStatisticsCapability",
     DoNotDisturb = "DoNotDisturbCapability",
     FanSpeedControl = "FanSpeedControlCapability",
+    FloorDetergentControl = "FloorDetergentControlCapability",
     FloorMaterialDirectionAwareNavigationControl = "FloorMaterialDirectionAwareNavigationControlCapability",
     GoToLocation = "GoToLocationCapability",
     KeyLock = "KeyLockCapability",
@@ -602,6 +603,36 @@ export interface RobotProperties {
 
 export interface ValetudoCustomizations {
     friendlyName: string;
+}
+
+export type FloorDetergentTank = "a" | "b" | "none";
+
+export type FloorDetergentMaterial = "generic" | "wood" | "tile";
+
+export interface FloorDetergentTankConfiguration {
+    label: string;
+}
+
+export interface FloorDetergentConfiguration {
+    enabled: boolean;
+    splitFullCleanup: boolean;
+    drainOnSwitch: boolean;
+    tanks: Record<"a" | "b", FloorDetergentTankConfiguration>;
+    materials: Record<FloorDetergentMaterial, FloorDetergentTank>;
+}
+
+export interface FloorDetergentStatus {
+    state: "idle" | "draining" | "starting" | "cleaning";
+    activeTank: FloorDetergentTank | null;
+    pending: Array<{tank: FloorDetergentTank | null, segmentIds: Array<string>}>;
+    firmware: Record<"tankA" | "tankB" | "mopWithDetergent" | "washWithDetergent" | "tankType", number | null>;
+}
+
+export type FloorDetergentDiagnostics = Record<string, number | string | boolean>;
+
+export interface FloorDetergentControlProperties {
+    tanks: Array<FloorDetergentTank>;
+    materials: Array<FloorDetergentMaterial>;
 }
 
 export type CarpetSensorMode = "off" | "avoid" | "lift" | "detach";

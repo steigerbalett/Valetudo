@@ -666,6 +666,15 @@ module.exports = {
                 DUSTBAG_AUTO_DRYING: {
                     PIID: 48
                 },
+                DETERGENT_TANK_A: {
+                    PIID: 44
+                },
+                DETERGENT_TANK_B: {
+                    PIID: 45
+                },
+                MOP_WITH_DETERGENT: {
+                    PIID: 52
+                },
                 STATUS_LED: {
                     PIID: 61
                 }
@@ -688,6 +697,9 @@ module.exports = {
                 },
                 MOP_DOCK_DUSTBAG_DRYING_STATUS: {
                     PIID: 18
+                },
+                DOCK_DETERGENT_TANK_TYPE: {
+                    PIID: 46
                 }
             }
         },

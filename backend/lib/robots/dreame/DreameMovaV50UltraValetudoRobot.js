@@ -249,6 +249,7 @@ class DreameMovaV50UltraValetudoRobot extends DreameGen4ValetudoRobot {
             capabilities.DreameMopDockMopAutoDryingControlCapability,
             capabilities.DreameFloorMaterialDirectionAwareNavigationControlCapability,
             capabilities.DreameCleanRouteControlCapabilityV2,
+            capabilities.DreameFloorDetergentControlCapability,
         ].forEach(capability => {
             this.registerCapability(new capability({robot: this}));
         });

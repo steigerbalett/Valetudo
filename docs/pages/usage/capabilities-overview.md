@@ -85,6 +85,14 @@ DND is over. On some robots it also dims the LEDs during the DND phase.
 
 This capability enables you to set the suction power of your robot.
 
+## FloorDetergentControlCapability
+
+Some docks come with two detergent tanks. This capability allows you to document what is in each of them and to select which one
+should be used for which floor material.
+
+As the firmware can only switch tanks for the whole dock, Valetudo will split the cleanup into one run per tank and switch
+in between runs. The floor material of a segment is the one configured using the [MapSegmentMaterialControlCapability](#MapSegmentMaterialControlCapability).
+
 ## GoToLocationCapability
 
 This capability enables you to send your robot to a location on your map. It will simply stay there and do nothing.

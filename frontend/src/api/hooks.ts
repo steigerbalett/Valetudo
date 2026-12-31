@@ -112,6 +112,11 @@ import {
     sendPetObstacleAvoidanceControlState,
     fetchCollisionAvoidantNavigationControlState,
     sendCollisionAvoidantNavigationControlState,
+    fetchFloorDetergentConfiguration,
+    fetchFloorDetergentDiagnostics,
+    fetchFloorDetergentProperties,
+    fetchFloorDetergentStatus,
+    sendFloorDetergentConfiguration,
     fetchCarpetSensorModeProperties,
     fetchCarpetSensorMode,
     sendCarpetSensorMode,
@@ -172,6 +177,7 @@ import {
     CombinedVirtualRestrictionsUpdateRequestParameters,
     ConsumableId,
     DoNotDisturbConfiguration,
+    FloorDetergentConfiguration,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
     ManualControlInteraction,
@@ -255,6 +261,9 @@ enum QueryKey {
     RobotProperties = "robot_properties",
     ValetudoCustomizations = "valetudo_customizations",
     CollisionAvoidantNavigation = "collision_avoidant_navigation",
+    FloorDetergentConfiguration = "floor_detergent_configuration",
+    FloorDetergentStatus = "floor_detergent_status",
+    FloorDetergentProperties = "floor_detergent_properties",
     CarpetSensorMode = "carpet_sensor_mode",
     CarpetSensorModeProperties = "carpet_sensor_mode_properties",
     ObstacleImages = "obstacle_image",
@@ -1573,6 +1582,56 @@ export const useValetudoCustomizationsMutation = () => {
             return sendValetudoCustomizations(configuration).then(fetchValetudoCustomizations);
         },
         onError: useOnSettingsChangeError("Valetudo Customizations")
+    });
+};
+
+export const useFloorDetergentConfigurationQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.FloorDetergentConfiguration],
+        queryFn: fetchFloorDetergentConfiguration
+    });
+};
+
+export const useFloorDetergentConfigurationMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.FloorDetergentConfiguration],
+        mutationFn: (configuration: FloorDetergentConfiguration) => {
+            return sendFloorDetergentConfiguration(configuration).then(() => {
+                queryClient.invalidateQueries({queryKey: [QueryKey.FloorDetergentStatus]}).catch(() => {
+                    /* intentional */
+                });
+
+                return fetchFloorDetergentConfiguration();
+            });
+        },
+        onError: useOnCommandError(Capability.FloorDetergentControl)
+    });
+};
+
+export const useFloorDetergentStatusQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.FloorDetergentStatus],
+        queryFn: fetchFloorDetergentStatus,
+
+        refetchInterval: 10 * 1000
+    });
+};
+
+export const useFloorDetergentDiagnosticsMutation = () => {
+    return useMutation({
+        mutationFn: fetchFloorDetergentDiagnostics,
+        onError: useOnCommandError(Capability.FloorDetergentControl)
+    });
+};
+
+export const useFloorDetergentPropertiesQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.FloorDetergentProperties],
+        queryFn: fetchFloorDetergentProperties,
+
+        staleTime: Infinity
     });
 };
 

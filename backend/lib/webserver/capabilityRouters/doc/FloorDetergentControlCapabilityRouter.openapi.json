@@ -1,0 +1,369 @@
+{
+  "/api/v2/robot/capabilities/FloorDetergentControlCapability": {
+    "get": {
+      "tags": [
+        "FloorDetergentControlCapability"
+      ],
+      "summary": "Get detergent tank and floor material assignment",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "enabled",
+                  "splitFullCleanup",
+                  "drainOnSwitch",
+                  "tanks",
+                  "materials"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "splitFullCleanup": {
+                    "type": "boolean"
+                  },
+                  "drainOnSwitch": {
+                    "type": "boolean"
+                  },
+                  "tanks": {
+                    "type": "object",
+                    "required": [
+                      "a",
+                      "b"
+                    ],
+                    "properties": {
+                      "a": {
+                        "type": "object",
+                        "required": [
+                          "label"
+                        ],
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 40
+                          }
+                        }
+                      },
+                      "b": {
+                        "type": "object",
+                        "required": [
+                          "label"
+                        ],
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 40
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "materials": {
+                    "type": "object",
+                    "required": [
+                      "generic",
+                      "wood",
+                      "tile"
+                    ],
+                    "properties": {
+                      "generic": {
+                        "type": "string",
+                        "enum": [
+                          "a",
+                          "b",
+                          "none"
+                        ]
+                      },
+                      "wood": {
+                        "type": "string",
+                        "enum": [
+                          "a",
+                          "b",
+                          "none"
+                        ]
+                      },
+                      "tile": {
+                        "type": "string",
+                        "enum": [
+                          "a",
+                          "b",
+                          "none"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "FloorDetergentControlCapability"
+      ],
+      "summary": "Set detergent tank and floor material assignment",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "enabled",
+                "splitFullCleanup",
+                "drainOnSwitch",
+                "tanks",
+                "materials"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "splitFullCleanup": {
+                  "type": "boolean"
+                },
+                "drainOnSwitch": {
+                  "type": "boolean"
+                },
+                "tanks": {
+                  "type": "object",
+                  "required": [
+                    "a",
+                    "b"
+                  ],
+                  "properties": {
+                    "a": {
+                      "type": "object",
+                      "required": [
+                        "label"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      }
+                    },
+                    "b": {
+                      "type": "object",
+                      "required": [
+                        "label"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      }
+                    }
+                  }
+                },
+                "materials": {
+                  "type": "object",
+                  "required": [
+                    "generic",
+                    "wood",
+                    "tile"
+                  ],
+                  "properties": {
+                    "generic": {
+                      "type": "string",
+                      "enum": [
+                        "a",
+                        "b",
+                        "none"
+                      ]
+                    },
+                    "wood": {
+                      "type": "string",
+                      "enum": [
+                        "a",
+                        "b",
+                        "none"
+                      ]
+                    },
+                    "tile": {
+                      "type": "string",
+                      "enum": [
+                        "a",
+                        "b",
+                        "none"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
+  "/api/v2/robot/capabilities/FloorDetergentControlCapability/status": {
+    "get": {
+      "tags": [
+        "FloorDetergentControlCapability"
+      ],
+      "summary": "Get the state of the detergent tanks and of the current cleanup",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "idle",
+                      "draining",
+                      "starting",
+                      "cleaning"
+                    ]
+                  },
+                  "activeTank": {
+                    "type": "string",
+                    "enum": [
+                      "a",
+                      "b",
+                      "none"
+                    ],
+                    "nullable": true
+                  },
+                  "pending": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "tank": {
+                          "type": "string",
+                          "enum": [
+                            "a",
+                            "b",
+                            "none"
+                          ],
+                          "nullable": true
+                        },
+                        "segmentIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "firmware": {
+                    "type": "object",
+                    "properties": {
+                      "tankA": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "tankB": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "mopWithDetergent": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "washWithDetergent": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "tankType": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v2/robot/capabilities/FloorDetergentControlCapability/diagnostics": {
+    "get": {
+      "tags": [
+        "FloorDetergentControlCapability"
+      ],
+      "summary": "Get raw firmware values related to the dock and its detergents",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Values by siid.piid",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v2/robot/capabilities/FloorDetergentControlCapability/properties": {
+    "get": {
+      "tags": [
+        "FloorDetergentControlCapability"
+      ],
+      "summary": "Get various capability-related properties",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tanks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "a",
+                        "b",
+                        "none"
+                      ]
+                    }
+                  },
+                  "materials": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "generic",
+                        "wood",
+                        "tile"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
