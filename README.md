@@ -1,3 +1,179 @@
+[Deutsch](README.de.md) | **English**
+
+# Valetudo for the MOVA V50 Ultra Complete
+
+> [!IMPORTANT]
+> **This fork is made for the MOVA V50 Ultra Complete** (`mova.vacuum.r2582h`).
+> It is based on [Valetudo](https://github.com/Hypfer/Valetudo) by Sören Beye (Hypfer) but not an official part of it.
+> Please don't ask the original project for help with this fork.
+
+## Additions and changes compared to the original
+
+### Cleaning
+
+- **Detergent by floor material:** Select which of the two tanks is used for wood, tiles and all other floors, or that none is used. Rooms with different detergents are cleaned one after another in multiple runs
+- **Both detergent tanks in the dock view:** shows which tank is currently switched on
+- **Room settings:** mode, fan speed, water grade and iterations for each room
+- **Vacuum, then mop:** also for individual rooms
+- **One-time settings:** The values of the home page can take precedence over the room settings for the next cleanup, for example to only mop the kitchen
+- **Cleanup progress and remaining mop drying time** in the statistics and via MQTT
+- **More quirks,** as far as the firmware supports them: mop temperature, how often to clean below low furniture, do not disturb behaviour (no resume, no auto-empty, reduced volume), hair compression, mop washing based on dirt, UV light, stains, large particles and pet areas
+
+### Map
+
+- **Rotate the map** in steps of 90°, applies to all devices ([Euclido](https://github.com/LjLies/Euclido))
+- **Hide specks outside the rooms** caused by windows and reflections ([Euclido](https://github.com/LjLies/Euclido))
+- **Edit zones and walls with the keyboard,** including undo ([Euclido](https://github.com/LjLies/Euclido))
+
+  | Key | Effect |
+  | --- | --- |
+  | Delete or Backspace | Delete the selection |
+  | Arrow keys | Move by one map pixel, with Shift by ten |
+  | Tab, Shift+Tab | Select the next or previous zone or wall |
+  | Esc | Deselect |
+  | Ctrl+Z | Undo the latest change, in the editors for restrictions and annotations |
+
+- **Fix:** Dragging something across another line no longer moves the wrong one ([Euclido](https://github.com/LjLies/Euclido))
+
+### Home Assistant and MQTT
+
+- **Buttons for mop washing and mop drying,** each to start and to stop ([Chorty](https://github.com/Chorty/Valetudo))
+- **MQTT refreshes no longer overlap** if the robot is slow to respond ([Chorty](https://github.com/Chorty/Valetudo))
+
+### User interface and updates
+
+- **Translated user interface** in German, French, Italian and Swedish. More languages are simple JSON files, see [util/i18n](util/i18n/README.md)
+- **Own update channel** "MOVA 50 DE SBMOD", can be switched to "Main (Original)"
+- **Automatic releases** and a daily check for new Valetudo versions
+
+Branches, versions and automation are described in [FORK.md](FORK.md) (German).
+
+### Sources of the features taken from other forks
+
+| Feature | Original commits | Branch here |
+| --- | --- | --- |
+| Rotate the map | Euclido: [`89269573`](https://github.com/LjLies/Euclido/commit/8926957367cf0967b85da3bc2f90427c7b4114c1), [`2d51db16`](https://github.com/LjLies/Euclido/commit/2d51db1630249aaa9e057c278c0c92527fbf1d93), [`715f0578`](https://github.com/LjLies/Euclido/commit/715f0578e6401370aa2875f7daa3740b9481c90a) | `feature/map-rotation` |
+| Hide specks | Euclido: [`f835bc93`](https://github.com/LjLies/Euclido/commit/f835bc935cee60a843be9f7c1afc806be13683c0), [`4d8f8619`](https://github.com/LjLies/Euclido/commit/4d8f8619903a8a6a9cdc3dd66f58d6ea9851f12e) | `feature/map-hide-specks` |
+| Keyboard and undo | Euclido: [`872c192c`](https://github.com/LjLies/Euclido/commit/872c192cefe6befde9f486a3d3e78ecadd0adc93), [`5feb4719`](https://github.com/LjLies/Euclido/commit/5feb4719ac5ddb13f0bf57bafaa504b670b956d3), [`feb91db6`](https://github.com/LjLies/Euclido/commit/feb91db6c9f93cb3c09feb5c170848438014a1c7) | `feature/map-keyboard` |
+| Dragging fix | Euclido: [`20ff6b35`](https://github.com/LjLies/Euclido/commit/20ff6b350dac79f0de6eb10bdbd114574d83f299) | `feature/map-drag-fix` |
+| Buttons for mop washing and drying | Chorty: [`ce472c11`](https://github.com/Chorty/Valetudo/commit/ce472c11e2ee353d73f41c3b0af306613fbf75d2) (partially) | `feature/mqtt-dock-buttons` |
+| No overlapping MQTT refreshes | Chorty: [`6f3f3282`](https://github.com/Chorty/Valetudo/commit/6f3f3282000e9a6494068e3d0db22bb3fd836bca) (partially) | `feature/mqtt-refresh-guard` |
+
+Like Valetudo, both projects are licensed under the [Apache License 2.0](LICENSE). Every commit that was taken names its source in its description.
+
+## Installing the German voice pack
+
+This makes the robot speak German. It has nothing to do with the language of the web interface.
+The firmware usually can't reach the server of the vendor. Therefore, the PC provides the file using [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
+
+> [!NOTE]
+> So far, this has only been checked with a simulated robot and is not yet confirmed on a V50.
+
+You need a PC running Windows or Debian in the same network as the robot. The robot is in its dock.
+Replace `ROBOT-IP` and `PC-IP` with the actual addresses and `v50_key` with your SSH key.
+
+### 1. Check the model
+
+```
+ssh -i v50_key root@ROBOT-IP "grep model /data/config/miio/device.conf"
+```
+
+| Output | Checksum (MD5) of the German pack |
+| --- | --- |
+| `model=mova.vacuum.r2582h` | `7d66da402ed564234b3dae25a575835b` |
+| `model=mova.vacuum.r2525h` | `7094a1b8d913659d73d6482c540ad305` |
+
+The following commands are for the `r2582h`. For other models and languages, address and checksum can be found in
+`https://awsde0.fds.api.xiaomi.com/dreame-product/MODEL/voices/soundpackage.json`. German is the entry with `"id":"DE"`.
+
+### 2. Download the files
+
+**Windows (PowerShell)**
+
+```powershell
+mkdir C:\v50-sprache\www
+cd C:\v50-sprache
+curl.exe -fLO https://github.com/Hypfer/valetudo-helper-httpbridge/releases/download/2023.08.0/valetudo-helper-httpbridge.exe
+curl.exe -fL -o www\v50-de.tar.gz https://oss.iot.dreame.life/dreame-product/resources/7d66da402ed564234b3dae25a575835b
+(Get-FileHash .\www\v50-de.tar.gz -Algorithm MD5).Hash.ToLower()
+```
+
+**Debian**
+
+```bash
+sudo apt install -y curl
+mkdir -p ~/v50-sprache/www
+cd ~/v50-sprache
+curl -fLO https://github.com/Hypfer/valetudo-helper-httpbridge/releases/download/2023.08.0/valetudo-helper-httpbridge-amd64
+chmod +x valetudo-helper-httpbridge-amd64
+curl -fL -o www/v50-de.tar.gz https://oss.iot.dreame.life/dreame-product/resources/7d66da402ed564234b3dae25a575835b
+md5sum www/v50-de.tar.gz
+```
+
+The output of the last command has to match the checksum in the table.
+
+### 3. Provide the file
+
+**Windows:** First, open the firewall in a PowerShell running *as administrator*:
+
+```powershell
+New-NetFirewallRule -DisplayName "V50 Sprachpaket" -Direction Inbound -Protocol TCP -LocalPort 1337 -RemoteAddress LocalSubnet -Action Allow
+```
+
+Then in the regular PowerShell:
+
+```powershell
+cd C:\v50-sprache
+.\valetudo-helper-httpbridge.exe -p 1337
+```
+
+**Debian**
+
+```bash
+cd ~/v50-sprache
+./valetudo-helper-httpbridge-amd64 -p 1337
+```
+
+The program shows addresses such as `http://192.168.1.50:1337/`. This is your `PC-IP`.
+To test it, open the address on a phone in the same Wi-Fi network. `v50-de.tar.gz` has to be listed there.
+
+### 4. Install it in Valetudo
+
+Open `http://ROBOT-IP` and go to **Robot Options → Misc → System Options → Voice packs**:
+
+| Field | Value |
+| --- | --- |
+| URL | `http://PC-IP:1337/v50-de.tar.gz` |
+| Language code | `DE` |
+| Hash | `7d66da402ed564234b3dae25a575835b` |
+
+Click **Set voice pack**. Once downloaded, the page shows the new language after reloading it.
+Use **Locate Robot** to hear if the robot speaks German. There's no need to reboot it.
+
+### 5. Clean up
+
+Stop the program with Ctrl+C. While it is running, everyone in the network can upload files to the PC.
+On Windows, also remove the firewall rule as administrator:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "V50 Sprachpaket"
+```
+
+### Troubleshooting
+
+| Problem | Solution |
+| --- | --- |
+| Port 1337 is in use | Start with `-p 8080` and also change the port in the firewall rule and the URL |
+| The page doesn't open on the phone | Check the firewall rule and `PC-IP`, don't use the guest Wi-Fi |
+| `v50-de.tar.gz` isn't listed | The file has to be in the folder `www` and the program has to be started from the folder above it |
+| "Error installing voice pack" | Open the URL in a browser and compare the checksum again |
+| The robot still speaks English | Use the language code `VA` instead of `DE` |
+| Back to English | Use the language code `EN` and leave URL and hash filled in |
+
+---
+
+# README of the original
+
 <div align="center">
     <img src="https://github.com/Hypfer/Valetudo/blob/master/assets/logo/valetudo_logo_with_name.svg" width="800" alt="valetudo">
     <p align="center"><h2>Free your vacuum from the cloud</h2></p>

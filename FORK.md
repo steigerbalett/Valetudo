@@ -1,6 +1,6 @@
 # MOVA 50 DE SBMOD
 
-Fork von [Valetudo](https://github.com/Hypfer/Valetudo) mit zusätzlichen Funktionen für den MOVA V50 Ultra Complete und deutscher Oberfläche.
+Fork von [Valetudo](https://github.com/Hypfer/Valetudo) mit zusätzlichen Funktionen für den MOVA V50 Ultra Complete und übersetzter Oberfläche. Alle Erweiterungen stehen in der [README](README.de.md).
 
 ## Branches
 
@@ -13,7 +13,13 @@ Fork von [Valetudo](https://github.com/Hypfer/Valetudo) mit zusätzlichen Funkti
 | `feature/dreame-room-settings` | Eigene Einstellungen je Raum, erst saugen, dann wischen, einmalige Einstellungen der Startseite (enthält die Grundlage) |
 | `feature/dreame-more-quirks` | Weitere Zusatzoptionen |
 | `feature/dreame-cleanup-progress` | Fortschritt der Reinigung und Mopptrocknung |
-| `feature/i18n` | Übersetzbare Oberfläche und deutsche Übersetzung, siehe [util/i18n](util/i18n/README.md) |
+| `feature/map-drag-fix` | Korrektur beim Ziehen über eine andere Linie (Euclido) |
+| `feature/map-rotation` | Karte drehen (Euclido) |
+| `feature/map-keyboard` | Zonen und Wände mit der Tastatur bearbeiten, Rückgängig (Euclido, enthält `feature/map-rotation`) |
+| `feature/map-hide-specks` | Flecken außerhalb der Räume ausblenden (Euclido) |
+| `feature/mqtt-dock-buttons` | Tasten für Moppwäsche und Trocknung (Chorty) |
+| `feature/mqtt-refresh-guard` | MQTT-Aktualisierungen überlappen sich nicht mehr (Chorty) |
+| `feature/i18n` | Übersetzbare Oberfläche mit Deutsch, Französisch, Italienisch und Schwedisch, siehe [util/i18n](util/i18n/README.md) |
 | `fork/updater-and-releases` | Updater für diesen Fork, automatische Releases und Abgleich mit dem Original |
 
 ### Einzelne Funktionen übernehmen
