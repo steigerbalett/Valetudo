@@ -42,10 +42,11 @@ jobs:
           util/fork/prepare_release.sh build/release "${MODE#auto}"
           npm pkg set "version=$(cat build/release/version)"
       - run: npm run build --workspace=frontend
+      # Has to exist before the binaries are built, since it is part of them
+      - run: npm run build_openapi_schema
       - run: npm run build_armv7 --workspace=backend
       - run: npm run build_armv7_lowmem --workspace=backend
       - run: npm run build_aarch64 --workspace=backend
-      - run: npm run build_openapi_schema
       - run: npm run upx
       - run: npm run build_release_manifest
       - name: Create release
