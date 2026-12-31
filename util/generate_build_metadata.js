@@ -41,6 +41,7 @@ const metadata = {
     version: GET_VALETUDO_VERSION(),
     commit:  GET_COMMIT_ID(),
     buildTimestamp: new Date().toISOString(),
+    repository: process.env.GITHUB_REPOSITORY, // Set by GitHub Actions
 };
 
 fs.writeFileSync(

@@ -5,6 +5,7 @@
     {
       'publish-release':
         {
+          'if': "github.repository_owner == 'Hypfer'",
           'runs-on': 'ubuntu-latest',
           'strategy': { 'matrix': { 'node-version': ['22.x'] } },
           'steps':

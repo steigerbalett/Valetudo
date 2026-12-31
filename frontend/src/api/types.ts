@@ -551,7 +551,7 @@ export interface CombinedVirtualRestrictionsProperties {
 }
 
 export interface UpdaterConfiguration {
-    updateProvider: "github" | "github_nightly";
+    updateProvider: "github" | "github_fork" | "github_nightly";
 }
 
 export interface UpdaterStateMetaData {

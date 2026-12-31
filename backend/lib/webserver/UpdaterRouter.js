@@ -1,5 +1,6 @@
 const express = require("express");
 const Logger = require("../Logger");
+const UpdateChannel = require("../updater/lib/UpdateChannel");
 
 class UpdaterRouter {
     /**
@@ -53,7 +54,7 @@ class UpdaterRouter {
             const currentConfig = this.config.get("updater");
 
             res.json({
-                updateProvider: currentConfig.updateProvider.type
+                updateProvider: UpdateChannel.getUpdateProviderType(currentConfig.updateProvider)
             });
         });
 
@@ -65,17 +66,9 @@ class UpdaterRouter {
 
                 switch (req.body.updateProvider) {
                     case "github":
-                        newUpdateProviderConfig = {
-                            type: "github",
-                            implementationSpecificConfig: {}
-                        };
-                        break;
+                    case "github_fork":
                     case "github_nightly":
-                        newUpdateProviderConfig = {
-                            type: "github_nightly",
-                            implementationSpecificConfig: {}
-                        };
-
+                        newUpdateProviderConfig = UpdateChannel.getConfigForUpdateProviderType(req.body.updateProvider);
                         break;
                 }
 

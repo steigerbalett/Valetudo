@@ -8,7 +8,11 @@ No daily update check means no daily pings to some external server.
 
 By default, it's polling the GitHub API, meaning that I am not able to collect any data about you.
 
-**Note: The updater will always try to update you to the next chronological release. If you're multiple releases behind,
+With the Update Channel in the Valetudo Options, you can select where updates come from:
+- MOVA 50 DE SBMOD: This modified version. It will always update to the newest release
+- Main (Original): The unmodified Valetudo. Selecting this and then updating replaces this modified version with the original
+
+**Note: The updater of the original will always try to update you to the next chronological release. If you're multiple releases behind,
 you will have to update multiple times in a row.**
 
 As the updater is just a convenience feature, there might be situations in which it doesn't work. In those situations,
