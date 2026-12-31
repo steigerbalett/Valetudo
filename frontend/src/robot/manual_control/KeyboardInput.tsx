@@ -4,6 +4,7 @@ import { useSnackbar } from "notistack";
 import { useCallback, useEffect, useRef } from "react";
 import { useVirtualController } from "./VirtualController";
 import { useKonamiCode } from "./useKonamiCode";
+import { translate } from "../../i18n";
 
 interface KeyboardInputProps {
     enabled: boolean;
@@ -14,7 +15,7 @@ export function KeyboardInput({ enabled, highResSupported }: KeyboardInputProps)
     const { enqueueSnackbar, closeSnackbar } = useSnackbar();
 
     const handleKonamiUnlock = useCallback(() => {
-        enqueueSnackbar("I found an easter egg and all I got was this lousy notification.", {
+        enqueueSnackbar(translate("I found an easter egg and all I got was this lousy notification."), {
             variant: "success",
             persist: true,
             key: "konami",

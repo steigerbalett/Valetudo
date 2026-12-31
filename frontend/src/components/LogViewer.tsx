@@ -71,7 +71,7 @@ const LogViewer: FunctionComponent<LogViewerProps> = (props) => {
                                         {line.level}
                                     </span>
                                 </div>
-                                <span className={styles.content}>{line.content}</span>
+                                <span className={styles.content} translate="no">{line.content}</span>
                             </div>)
                         );
                     })

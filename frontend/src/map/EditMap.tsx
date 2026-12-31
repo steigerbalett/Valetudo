@@ -10,6 +10,7 @@ import NoGoAreaClientStructure from "./structures/client_structures/NoGoAreaClie
 import NoMopAreaClientStructure from "./structures/client_structures/NoMopAreaClientStructure";
 import HelpDialog from "../components/HelpDialog";
 import HelpAction from "./actions/edit_map_actions/HelpAction";
+import {translate} from "../i18n";
 import {ProviderContext} from "notistack";
 import React from "react";
 import {PathDrawer} from "./PathDrawer";
@@ -596,7 +597,7 @@ class EditMap extends BaseMap<EditMapProps, EditMapState> {
                             onSave={() => {
                                 this.pendingVirtualRestrictionsStructuresUpdate = true;
 
-                                this.props.enqueueSnackbar("Saved successfully", {
+                                this.props.enqueueSnackbar(translate("Saved successfully"), {
                                     preventDuplicate: true,
                                     key: "virtual_restrictions_saved",
                                     variant: "info",
@@ -716,7 +717,7 @@ class EditMap extends BaseMap<EditMapProps, EditMapState> {
                             onSave={() => {
                                 this.pendingMapAnnotationsStructuresUpdate = true;
 
-                                this.props.enqueueSnackbar("Saved successfully", {
+                                this.props.enqueueSnackbar(translate("Saved successfully"), {
                                     preventDuplicate: true,
                                     key: "map_annotations_saved",
                                     variant: "info",

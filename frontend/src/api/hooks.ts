@@ -198,6 +198,7 @@ import {
     WifiConfiguration,
     ZoneActionRequestParameters,
 } from "./types";
+import {translate} from "../i18n";
 import type { MutationFunction } from "@tanstack/query-core";
 
 enum QueryKey {
@@ -292,7 +293,7 @@ const useOnCommandError = (capability: Capability | string): ((error: unknown) =
             errorMessage = error.response.data;
         }
 
-        enqueueSnackbar(`An error occurred while sending command to ${capability}:\n${errorMessage}`, {
+        enqueueSnackbar(translate(`An error occurred while sending command to ${capability}:\n${errorMessage}`), {
             preventDuplicate: true,
             key: capability,
             variant: "error",
@@ -304,7 +305,7 @@ const useOnSettingsChangeError = (setting: string): ((error: unknown) => void) =
     const {enqueueSnackbar} = useSnackbar();
 
     return React.useCallback((error: unknown) => {
-        enqueueSnackbar(`An error occurred while updating ${setting} settings: ${error}`, {
+        enqueueSnackbar(translate(`An error occurred while updating ${setting} settings: ${error}`), {
             preventDuplicate: true,
             key: setting,
             variant: "error",

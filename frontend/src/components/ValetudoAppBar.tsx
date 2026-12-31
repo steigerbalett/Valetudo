@@ -39,6 +39,7 @@ import {
     SvgIconComponent
 } from "@mui/icons-material";
 import {Link, useLocation} from "react-router-dom";
+import LanguageSelector from "./LanguageSelector";
 import ValetudoEvents from "./ValetudoEvents";
 import {Capability, useDuststreamingConfigurationQuery} from "../api";
 import {useCapabilitiesSupported} from "../CapabilitiesProvider";
@@ -48,6 +49,7 @@ import {
     ValetudoMonochromeIcon,
     ValetudoHeartMonochromeIcon
 } from "./CustomIcons";
+import {translate} from "../i18n";
 
 interface MenuEntry {
     kind: "MenuEntry";
@@ -355,7 +357,7 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                     ret += " - ";
                 }
 
-                ret += element.title;
+                ret += translate(element.title);
             }
         });
 
@@ -505,6 +507,7 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                             checked={paletteMode === "dark"}
                         />
                     </ListItem>
+                    <LanguageSelector/>
 
 
                     <ListSubheader
