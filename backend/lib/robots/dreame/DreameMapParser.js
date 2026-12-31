@@ -38,6 +38,7 @@ class DreameMapParser {
         const layers = [];
         const entities = [];
         const metaData = {};
+        let segmentCleaningSettings;
 
         if (parsedHeader.robot_position.valid === true) {
             entities.push(
@@ -87,6 +88,10 @@ class DreameMapParser {
                 additionalData.sa.forEach(sa => {
                     activeSegmentIds.push(sa[0].toString());
                 });
+            }
+
+            if (additionalData.cleanset !== undefined) {
+                segmentCleaningSettings = DreameMapParser.PARSE_SEGMENT_CLEANING_SETTINGS(additionalData.cleanset);
             }
 
             if (additionalData.curid !== undefined) {
@@ -450,6 +455,13 @@ class DreameMapParser {
             return null;
         }
 
+        // Not enumerable, because these raw firmware values are of no use to anyone consuming the map
+        Object.defineProperty(metaData, "dreameSegmentCleaningSettings", {
+            value: segmentCleaningSettings,
+            enumerable: false,
+            writable: true
+        });
+
         return new mapEntities.ValetudoMap({
             metaData: metaData,
             size: {
@@ -460,6 +472,24 @@ class DreameMapParser {
             layers: layers,
             entities: entities
         });
+    }
+
+    /**
+     * @param {any} data either an object or that object as a string
+     * @returns {Object<string, Array<number>>|undefined}
+     */
+    static PARSE_SEGMENT_CLEANING_SETTINGS(data) {
+        let parsedData = data;
+
+        if (typeof data === "string") {
+            try {
+                parsedData = JSON.parse(data);
+            } catch (e) {
+                Logger.warn("Error while parsing segment cleaning settings", e);
+            }
+        }
+
+        return parsedData !== null && typeof parsedData === "object" ? parsedData : undefined;
     }
 
     static PARSE_HEADER(buf) {

@@ -21,6 +21,8 @@ import {
     ConsumableProperties,
     ConsumableState,
     DoNotDisturbConfiguration,
+    MapSegmentCleaningSettingsConfiguration,
+    MapSegmentCleaningSettingsProperties,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
     LogLevelResponse,
@@ -1163,6 +1165,32 @@ export const sendValetudoCustomizations = async (customizations: ValetudoCustomi
         });
 };
 
+
+export const fetchMapSegmentCleaningSettings = async (): Promise<MapSegmentCleaningSettingsConfiguration> => {
+    return valetudoAPI
+        .get<MapSegmentCleaningSettingsConfiguration>(`/robot/capabilities/${Capability.MapSegmentCleaningSettingsControl}`)
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendMapSegmentCleaningSettings = async (configuration: MapSegmentCleaningSettingsConfiguration): Promise<void> => {
+    return valetudoAPI
+        .put(`/robot/capabilities/${Capability.MapSegmentCleaningSettingsControl}`, configuration)
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not send segment cleaning settings");
+            }
+        });
+};
+
+export const fetchMapSegmentCleaningSettingsProperties = async (): Promise<MapSegmentCleaningSettingsProperties> => {
+    return valetudoAPI
+        .get<MapSegmentCleaningSettingsProperties>(`/robot/capabilities/${Capability.MapSegmentCleaningSettingsControl}/properties`)
+        .then(({data}) => {
+            return data;
+        });
+};
 
 export const sendCarpetSensorMode = async (payload: CarpetSensorModePayload): Promise<void> => {
     return valetudoAPI

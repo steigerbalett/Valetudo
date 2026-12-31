@@ -69,6 +69,7 @@ import {
     Lock as KeyLockIcon,
     MiscellaneousServices as SystemIcon,
     NotListedLocation as LocateIcon,
+    MeetingRoom as RoomSettingsIcon,
     Pets as PetObstacleAvoidanceControlIcon,
     Photo as ObstacleImagesIcon,
     RoundaboutRight as CollisionAvoidantNavigationControlIcon,
@@ -1007,6 +1008,7 @@ const RobotOptions = (): React.ReactElement => {
         collisionAvoidantNavigationControlCapabilitySupported,
         floorMaterialDirectionAwareNavigationControlSupported,
         cleanRouteControlSupported,
+        mapSegmentCleaningSettingsControlSupported,
         carpetModeControlCapabilitySupported,
         carpetSensorModeControlCapabilitySupported,
 
@@ -1038,6 +1040,7 @@ const RobotOptions = (): React.ReactElement => {
         Capability.CollisionAvoidantNavigation,
         Capability.FloorMaterialDirectionAwareNavigationControl,
         Capability.CleanRouteControl,
+        Capability.MapSegmentCleaningSettingsControl,
         Capability.CarpetModeControl,
         Capability.CarpetSensorModeControl,
 
@@ -1100,10 +1103,23 @@ const RobotOptions = (): React.ReactElement => {
             items.push(<CleanRouteControlCapabilitySelectListMenuItem key="cleanRouteControl"/>);
         }
 
+        if (mapSegmentCleaningSettingsControlSupported) {
+            items.push(
+                <LinkListMenuItem
+                    key="mapSegmentCleaningSettingsControl"
+                    url="/options/robot/room_settings"
+                    primaryLabel="Room Settings"
+                    secondaryLabel="Mode, fan speed, water grade and passes for each room"
+                    icon={<RoomSettingsIcon/>}
+                />
+            );
+        }
+
         if (
             collisionAvoidantNavigationControlCapabilitySupported ||
             floorMaterialDirectionAwareNavigationControlSupported ||
-            cleanRouteControlSupported
+            cleanRouteControlSupported ||
+            mapSegmentCleaningSettingsControlSupported
         ) {
             items.push(<SpacerListMenuItem key={"spacer-navigation"} halfHeight={true}/>);
         }
@@ -1152,6 +1168,7 @@ const RobotOptions = (): React.ReactElement => {
         collisionAvoidantNavigationControlCapabilitySupported,
         floorMaterialDirectionAwareNavigationControlSupported,
         cleanRouteControlSupported,
+        mapSegmentCleaningSettingsControlSupported,
         carpetModeControlCapabilitySupported,
         carpetSensorModeControlCapabilitySupported,
         mopExtensionControlCapabilitySupported,

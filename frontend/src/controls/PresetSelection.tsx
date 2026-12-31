@@ -17,10 +17,13 @@ import {
     RobotAttributeClass,
     usePresetSelectionMutation,
     usePresetSelectionsQuery,
+    useMapSegmentCleaningSettingsQuery,
     useRobotAttributeQuery,
 } from "../api";
 import {ExpandLess as CloseIcon, ExpandMore as OpenIcon} from "@mui/icons-material";
 import LoadingFade from "../components/LoadingFade";
+import {useCapabilitiesSupported} from "../CapabilitiesProvider";
+import {Link} from "react-router-dom";
 import {useCommittingSlider} from "../hooks/useCommittingSlider";
 import {getPresetIconOrLabel, presetFriendlyNames, sortPresets} from "../presetUtils";
 import {Mark} from "@mui/material/Slider/useSlider.types";
@@ -58,10 +61,26 @@ export interface PresetSelectionProps {
     icon: React.ReactElement;
 }
 
+const RoomSettingsHint = (): React.ReactElement | null => {
+    const {data: roomSettings} = useMapSegmentCleaningSettingsQuery();
+
+    if (!roomSettings?.enabled) {
+        return null;
+    }
+
+    return (
+        <Typography variant="caption" color="warning" component="div" sx={{pb: 1}}>
+            Rooms are cleaned with their own <Link to="/options/robot/room_settings" style={{color: "inherit"}}>Room Settings</Link> instead of
+            this mode, fan speed and water grade
+        </Typography>
+    );
+};
+
 const PresetSelectionControl = (props: PresetSelectionProps): React.ReactElement => {
     const [presetSelectionSliderOpen, setPresetSelectionSliderOpen] = React.useState(false);
 
     const { capability, label, icon } = props;
+    const [roomSettingsSupported] = useCapabilitiesSupported(Capability.MapSegmentCleaningSettingsControl);
     const { data: preset } = useRobotAttributeQuery(
         RobotAttributeClass.PresetSelectionState,
         (attributes) => {
@@ -220,6 +239,7 @@ const PresetSelectionControl = (props: PresetSelectionProps): React.ReactElement
                         }}>
                             {body}
                         </Grid2>
+                        {roomSettingsSupported && capability === Capability.OperationModeControl && <RoomSettingsHint/>}
                     </Box>
                 </Grid2>
             </Paper>

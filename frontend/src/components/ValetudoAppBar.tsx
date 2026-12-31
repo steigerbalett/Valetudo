@@ -258,6 +258,12 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
         parentRoute: "/options/robot"
     },
     {
+        kind: "MenuSubEntry",
+        route: "/options/robot/room_settings",
+        title: "Room Settings",
+        parentRoute: "/options/robot"
+    },
+    {
         kind: "MenuEntry",
         route: "/options/valetudo",
         title: "Valetudo Options",

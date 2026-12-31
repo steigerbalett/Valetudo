@@ -112,6 +112,9 @@ import {
     sendPetObstacleAvoidanceControlState,
     fetchCollisionAvoidantNavigationControlState,
     sendCollisionAvoidantNavigationControlState,
+    fetchMapSegmentCleaningSettings,
+    fetchMapSegmentCleaningSettingsProperties,
+    sendMapSegmentCleaningSettings,
     fetchCarpetSensorModeProperties,
     fetchCarpetSensorMode,
     sendCarpetSensorMode,
@@ -172,6 +175,7 @@ import {
     CombinedVirtualRestrictionsUpdateRequestParameters,
     ConsumableId,
     DoNotDisturbConfiguration,
+    MapSegmentCleaningSettingsConfiguration,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
     ManualControlInteraction,
@@ -255,6 +259,8 @@ enum QueryKey {
     RobotProperties = "robot_properties",
     ValetudoCustomizations = "valetudo_customizations",
     CollisionAvoidantNavigation = "collision_avoidant_navigation",
+    MapSegmentCleaningSettings = "map_segment_cleaning_settings",
+    MapSegmentCleaningSettingsProperties = "map_segment_cleaning_settings_properties",
     CarpetSensorMode = "carpet_sensor_mode",
     CarpetSensorModeProperties = "carpet_sensor_mode_properties",
     ObstacleImages = "obstacle_image",
@@ -1573,6 +1579,34 @@ export const useValetudoCustomizationsMutation = () => {
             return sendValetudoCustomizations(configuration).then(fetchValetudoCustomizations);
         },
         onError: useOnSettingsChangeError("Valetudo Customizations")
+    });
+};
+
+export const useMapSegmentCleaningSettingsQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.MapSegmentCleaningSettings],
+        queryFn: fetchMapSegmentCleaningSettings,
+
+        staleTime: 0
+    });
+};
+
+export const useMapSegmentCleaningSettingsMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.MapSegmentCleaningSettings],
+        mutationFn: (configuration: MapSegmentCleaningSettingsConfiguration) => {
+            return sendMapSegmentCleaningSettings(configuration).then(fetchMapSegmentCleaningSettings);
+        },
+        onError: useOnCommandError(Capability.MapSegmentCleaningSettingsControl)
+    });
+};
+
+export const useMapSegmentCleaningSettingsPropertiesQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.MapSegmentCleaningSettingsProperties],
+        queryFn: fetchMapSegmentCleaningSettingsProperties,
+
+        staleTime: Infinity
     });
 };
 
