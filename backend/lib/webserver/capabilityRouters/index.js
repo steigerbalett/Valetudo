@@ -16,6 +16,7 @@ module.exports = {
     ManualControlCapabilityRouter: require("./ManualControlCapabilityRouter"),
     MapAnnotationsCapabilityRouter: require("./MapAnnotationsCapabilityRouter"),
     MapResetCapabilityRouter: require("./MapResetCapabilityRouter"),
+    MapSegmentCleaningSettingsControlCapabilityRouter: require("./MapSegmentCleaningSettingsControlCapabilityRouter"),
     MapSegmentEditCapabilityRouter: require("./MapSegmentEditCapabilityRouter"),
     MapSegmentMaterialControlCapabilityRouter: require("./MapSegmentMaterialControlCapabilityRouter"),
     MapSegmentRenameCapabilityRouter: require("./MapSegmentRenameCapabilityRouter"),

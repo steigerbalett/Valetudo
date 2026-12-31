@@ -322,6 +322,9 @@ module.exports = {
                 MOP_DOCK_STATUS: {
                     PIID: 25
                 },
+                SEGMENT_CLEANING_SETTINGS: {
+                    PIID: 26
+                },
                 KEY_LOCK: {
                     PIID: 27
                 },

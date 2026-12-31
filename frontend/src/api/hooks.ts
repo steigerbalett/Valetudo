@@ -116,6 +116,9 @@ import {
     fetchFloorDetergentDiagnostics,
     fetchFloorDetergentProperties,
     fetchFloorDetergentStatus,
+    fetchMapSegmentCleaningSettings,
+    fetchMapSegmentCleaningSettingsProperties,
+    sendMapSegmentCleaningSettings,
     sendFloorDetergentConfiguration,
     fetchCarpetSensorModeProperties,
     fetchCarpetSensorMode,
@@ -178,6 +181,7 @@ import {
     ConsumableId,
     DoNotDisturbConfiguration,
     FloorDetergentConfiguration,
+    MapSegmentCleaningSettingsConfiguration,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
     ManualControlInteraction,
@@ -263,6 +267,8 @@ enum QueryKey {
     CollisionAvoidantNavigation = "collision_avoidant_navigation",
     FloorDetergentConfiguration = "floor_detergent_configuration",
     FloorDetergentStatus = "floor_detergent_status",
+    MapSegmentCleaningSettings = "map_segment_cleaning_settings",
+    MapSegmentCleaningSettingsProperties = "map_segment_cleaning_settings_properties",
     FloorDetergentProperties = "floor_detergent_properties",
     CarpetSensorMode = "carpet_sensor_mode",
     CarpetSensorModeProperties = "carpet_sensor_mode_properties",
@@ -477,14 +483,19 @@ export const useBasicControlMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (command: BasicControlCommand) => {
-            return sendBasicControlCommand(command).then(fetchStateAttributes);
+        mutationFn: ({command, ignoreSegmentSettings}: {command: BasicControlCommand, ignoreSegmentSettings?: boolean}) => {
+            return sendBasicControlCommand(command, ignoreSegmentSettings).then(fetchStateAttributes);
         },
         onError: useOnCommandError(Capability.BasicControl),
-        onSuccess: (data) => {
+        onSuccess: (data, {ignoreSegmentSettings}) => {
             queryClient.setQueryData<RobotAttribute[]>([QueryKey.Attributes], data, {
                 updatedAt: Date.now(),
             });
+            if (ignoreSegmentSettings) {
+                queryClient.invalidateQueries({queryKey: [QueryKey.MapSegmentCleaningSettings]}).catch(() => {
+                    /* intentional */
+                });
+            }
         },
     });
 };
@@ -575,6 +586,11 @@ export const useCleanSegmentsMutation = (
             queryClient.setQueryData<RobotAttribute[]>([QueryKey.Attributes], data, {
                 updatedAt: Date.now(),
             });
+            if (args[0].ignoreSegmentSettings) {
+                queryClient.invalidateQueries({queryKey: [QueryKey.MapSegmentCleaningSettings]}).catch(() => {
+                    /* intentional */
+                });
+            }
             await options?.onSuccess?.(data, ...args);
         },
     });
@@ -1582,6 +1598,38 @@ export const useValetudoCustomizationsMutation = () => {
             return sendValetudoCustomizations(configuration).then(fetchValetudoCustomizations);
         },
         onError: useOnSettingsChangeError("Valetudo Customizations")
+    });
+};
+
+export const useMapSegmentCleaningSettingsQuery = (enabled = true) => {
+    return useQuery({
+        queryKey: [QueryKey.MapSegmentCleaningSettings],
+        queryFn: fetchMapSegmentCleaningSettings,
+
+        enabled: enabled,
+        staleTime: 0,
+        refetchInterval: (query) => {
+            return query.state.data?.suspended ? 15_000 : false;
+        }
+    });
+};
+
+export const useMapSegmentCleaningSettingsMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.MapSegmentCleaningSettings],
+        mutationFn: (configuration: MapSegmentCleaningSettingsConfiguration) => {
+            return sendMapSegmentCleaningSettings(configuration).then(fetchMapSegmentCleaningSettings);
+        },
+        onError: useOnCommandError(Capability.MapSegmentCleaningSettingsControl)
+    });
+};
+
+export const useMapSegmentCleaningSettingsPropertiesQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.MapSegmentCleaningSettingsProperties],
+        queryFn: fetchMapSegmentCleaningSettingsProperties,
+
+        staleTime: Infinity
     });
 };
 

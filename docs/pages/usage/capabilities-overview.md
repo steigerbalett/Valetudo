@@ -123,6 +123,13 @@ This capability allows manually driving around the robot like an RC car with tan
 
 This capability enables you to reset the current map.
 
+## MapSegmentCleaningSettingsControlCapability
+
+This capability allows you to give each segment its own mode, fan speed, water grade and iteration count.
+
+The settings are stored by the firmware as part of the map. If enabled, they take precedence over the ones selected for the
+whole robot on full and segment cleanups.
+
 ## MapSegmentEditCapability
 
 This capability enables you to join and split detected segments.

@@ -141,6 +141,13 @@ class DreameValetudoRobot extends MiioValetudoRobot {
                 this.valetudoEventStore.raise(new PendingMapChangeValetudoEvent({}));
             }
 
+            if (
+                parsedMap.metaData.dreameSegmentCleaningSettings === undefined &&
+                parsedMap.metaData?.vendorMapId === this.state.map?.metaData?.vendorMapId
+            ) { // Not part of every map frame
+                parsedMap.metaData.dreameSegmentCleaningSettings = this.state.map?.metaData?.dreameSegmentCleaningSettings;
+            }
+
             this.state.map = parsedMap;
 
             this.emitMapUpdated();

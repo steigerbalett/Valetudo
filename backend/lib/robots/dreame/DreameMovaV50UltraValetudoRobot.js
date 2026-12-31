@@ -196,6 +196,12 @@ class DreameMovaV50UltraValetudoRobot extends DreameGen4ValetudoRobot {
             ]
         }));
 
+        this.registerCapability(new capabilities.DreameMapSegmentCleaningSettingsControlCapability({
+            robot: this,
+            fanSpeeds: DreameValetudoRobot.FAN_SPEEDS,
+            waterGrades: this.waterGrades
+        }));
+
         this.registerCapability(new capabilities.DreameMapAnnotationsCapability({
             robot: this,
             supportedAnnotationTypes: [

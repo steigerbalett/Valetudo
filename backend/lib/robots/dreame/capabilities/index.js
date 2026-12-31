@@ -31,6 +31,7 @@ module.exports = {
     DreameManualControlCapability: require("./DreameManualControlCapability"),
     DreameMapAnnotationsCapability: require("./DreameMapAnnotationsCapability"),
     DreameMapResetCapability: require("./DreameMapResetCapability"),
+    DreameMapSegmentCleaningSettingsControlCapability: require("./DreameMapSegmentCleaningSettingsControlCapability"),
     DreameMapSegmentEditCapability: require("./DreameMapSegmentEditCapability"),
     DreameMapSegmentMaterialControlCapability: require("./DreameMapSegmentMaterialControlCapability"),
     DreameMapSegmentRenameCapability: require("./DreameMapSegmentRenameCapability"),

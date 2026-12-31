@@ -23,6 +23,7 @@ module.exports = {
     ManualControlCapability: require("./ManualControlCapability"),
     MapAnnotationsCapability: require("./MapAnnotationsCapability"),
     MapResetCapability: require("./MapResetCapability"),
+    MapSegmentCleaningSettingsControlCapability: require("./MapSegmentCleaningSettingsControlCapability"),
     MapSegmentEditCapability: require("./MapSegmentEditCapability"),
     MapSegmentMaterialControlCapability: require("./MapSegmentMaterialControlCapability"),
     MapSegmentRenameCapability: require("./MapSegmentRenameCapability"),

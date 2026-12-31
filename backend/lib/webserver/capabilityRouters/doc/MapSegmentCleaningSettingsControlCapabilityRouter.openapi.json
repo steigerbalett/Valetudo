@@ -1,0 +1,186 @@
+{
+  "/api/v2/robot/capabilities/MapSegmentCleaningSettingsControlCapability": {
+    "get": {
+      "tags": [
+        "MapSegmentCleaningSettingsControlCapability"
+      ],
+      "summary": "Get the cleaning settings of all segments",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "enabled",
+                  "segments"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "mode",
+                        "fanSpeed",
+                        "waterGrade",
+                        "iterations"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string"
+                        },
+                        "fanSpeed": {
+                          "type": "string"
+                        },
+                        "waterGrade": {
+                          "type": "string"
+                        },
+                        "iterations": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  },
+                  "suspended": {
+                    "type": "boolean",
+                    "description": "They are enabled but not used for what is being cleaned right now"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "MapSegmentCleaningSettingsControlCapability"
+      ],
+      "summary": "Set the cleaning settings of segments",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "enabled",
+                "segments"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "mode",
+                      "fanSpeed",
+                      "waterGrade",
+                      "iterations"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "mode": {
+                        "type": "string"
+                      },
+                      "fanSpeed": {
+                        "type": "string"
+                      },
+                      "waterGrade": {
+                        "type": "string"
+                      },
+                      "iterations": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
+  "/api/v2/robot/capabilities/MapSegmentCleaningSettingsControlCapability/properties": {
+    "get": {
+      "tags": [
+        "MapSegmentCleaningSettingsControlCapability"
+      ],
+      "summary": "Get various capability-related properties",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "modes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fanSpeeds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "waterGrades": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "iterationCount": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

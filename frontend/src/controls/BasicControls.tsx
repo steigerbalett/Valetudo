@@ -24,6 +24,7 @@ import {
 import React from "react";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import {usePendingMapAction} from "../map/BaseMap";
+import {useOneTimeSettings} from "../hooks/useOneTimeSettings";
 
 const StartStates: StatusState["value"][] = ["idle", "docked", "paused", "error"];
 const PauseStates: StatusState["value"][] = ["cleaning", "returning", "moving"];
@@ -47,13 +48,29 @@ const BasicControls = (): React.ReactElement => {
         hasPendingMapAction: hasPendingMapAction
     } = usePendingMapAction();
 
+    const {active: oneTimeSettingsActive, setRequested: setOneTimeSettingsRequested} = useOneTimeSettings();
+
     const isPending = basicControlIsExecuting;
+
+    const executeCommand = (command: BasicControlCommand) => {
+        const isResuming = status?.flag === "resumable" || status?.value === "paused";
+
+        if (command === "start" && oneTimeSettingsActive && !isResuming) {
+            executeBasicControlCommand({command: command, ignoreSegmentSettings: true}, {
+                onSuccess: () => {
+                    setOneTimeSettingsRequested(false);
+                }
+            });
+        } else {
+            executeBasicControlCommand({command: command});
+        }
+    };
 
     const sendCommand = (command: BasicControlCommand) => {
         if (command === "start" && hasPendingMapAction) {
             setStartConfirmationDialogOpen(true);
         } else {
-            executeBasicControlCommand(command);
+            executeCommand(command);
         }
     };
 
@@ -153,7 +170,7 @@ const BasicControls = (): React.ReactElement => {
                     setStartConfirmationDialogOpen(false);
                 }}
                 onAccept={() => {
-                    executeBasicControlCommand("start");
+                    executeCommand("start");
                 }}>
                 <DialogContentText>
                     You currently have a pending MapAction.

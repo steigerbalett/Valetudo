@@ -45,12 +45,13 @@ class DreameMapSegmentationCapability extends MapSegmentationCapability {
      * @param {object} [options]
      * @param {number} [options.iterations]
      * @param {boolean} [options.customOrder]
+     * @param {boolean} [options.ignoreSegmentSettings]
      * @returns {Promise<void>}
      */
     async executeSegmentAction(segments, options) {
         await this.robot.cleanupRunner.cleanSegments(segments, (s, overrides) => {
             return this.startSegmentAction(s, {...options, ...overrides});
-        });
+        }, {ignoreSegmentSettings: options?.ignoreSegmentSettings});
     }
 
     /**

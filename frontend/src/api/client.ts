@@ -25,6 +25,8 @@ import {
     FloorDetergentControlProperties,
     FloorDetergentDiagnostics,
     FloorDetergentStatus,
+    MapSegmentCleaningSettingsConfiguration,
+    MapSegmentCleaningSettingsProperties,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
     LogLevelResponse,
@@ -264,12 +266,14 @@ export const updatePresetSelection = async (
 
 export type BasicControlCommand = "start" | "stop" | "pause" | "home";
 export const sendBasicControlCommand = async (
-    command: BasicControlCommand
+    command: BasicControlCommand,
+    ignoreSegmentSettings?: boolean
 ): Promise<void> => {
     await valetudoAPI.put(
         `/robot/capabilities/${Capability.BasicControl}`,
         {
             action: command,
+            ...(ignoreSegmentSettings ? {ignoreSegmentSettings: true} : {})
         }
     );
 };
@@ -334,7 +338,8 @@ export const sendCleanSegmentsCommand = async (
             action: "start_segment_action",
             segment_ids: parameters.segment_ids,
             iterations: parameters.iterations ?? 1,
-            customOrder: parameters.customOrder ?? false
+            customOrder: parameters.customOrder ?? false,
+            ...(parameters.ignoreSegmentSettings ? {ignoreSegmentSettings: true} : {})
         }
     );
 };
@@ -1167,6 +1172,32 @@ export const sendValetudoCustomizations = async (customizations: ValetudoCustomi
         });
 };
 
+
+export const fetchMapSegmentCleaningSettings = async (): Promise<MapSegmentCleaningSettingsConfiguration> => {
+    return valetudoAPI
+        .get<MapSegmentCleaningSettingsConfiguration>(`/robot/capabilities/${Capability.MapSegmentCleaningSettingsControl}`)
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendMapSegmentCleaningSettings = async (configuration: MapSegmentCleaningSettingsConfiguration): Promise<void> => {
+    return valetudoAPI
+        .put(`/robot/capabilities/${Capability.MapSegmentCleaningSettingsControl}`, configuration)
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not send segment cleaning settings");
+            }
+        });
+};
+
+export const fetchMapSegmentCleaningSettingsProperties = async (): Promise<MapSegmentCleaningSettingsProperties> => {
+    return valetudoAPI
+        .get<MapSegmentCleaningSettingsProperties>(`/robot/capabilities/${Capability.MapSegmentCleaningSettingsControl}/properties`)
+        .then(({data}) => {
+            return data;
+        });
+};
 
 export const fetchFloorDetergentConfiguration = async (): Promise<FloorDetergentConfiguration> => {
     return valetudoAPI

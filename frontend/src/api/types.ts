@@ -1,4 +1,4 @@
-import {AttachmentStateAttributeType, DockComponentStateAttributeType} from "./RawRobotState";
+import {AttachmentStateAttributeType, DockComponentStateAttributeType, PresetValue} from "./RawRobotState";
 
 export enum Capability {
     AutoEmptyDockAutoEmptyIntervalControl = "AutoEmptyDockAutoEmptyIntervalControlCapability",
@@ -16,6 +16,7 @@ export enum Capability {
     DoNotDisturb = "DoNotDisturbCapability",
     FanSpeedControl = "FanSpeedControlCapability",
     FloorDetergentControl = "FloorDetergentControlCapability",
+    MapSegmentCleaningSettingsControl = "MapSegmentCleaningSettingsControlCapability",
     FloorMaterialDirectionAwareNavigationControl = "FloorMaterialDirectionAwareNavigationControlCapability",
     GoToLocation = "GoToLocationCapability",
     KeyLock = "KeyLockCapability",
@@ -179,6 +180,7 @@ export interface MapSegmentationActionRequestParameters {
     segment_ids: string[];
     iterations?: number;
     customOrder?: boolean;
+    ignoreSegmentSettings?: boolean;
 }
 
 export interface MapSegmentEditJoinRequestParameters {
@@ -603,6 +605,31 @@ export interface RobotProperties {
 
 export interface ValetudoCustomizations {
     friendlyName: string;
+}
+
+export interface MapSegmentCleaningSettings {
+    id: string;
+    name?: string;
+    mode: PresetValue;
+    fanSpeed: PresetValue;
+    waterGrade: PresetValue;
+    iterations: number;
+}
+
+export interface MapSegmentCleaningSettingsConfiguration {
+    enabled: boolean;
+    suspended?: boolean;
+    segments: Array<MapSegmentCleaningSettings>;
+}
+
+export interface MapSegmentCleaningSettingsProperties {
+    modes: Array<PresetValue>;
+    fanSpeeds: Array<PresetValue>;
+    waterGrades: Array<PresetValue>;
+    iterationCount: {
+        min: number;
+        max: number;
+    };
 }
 
 export type FloorDetergentTank = "a" | "b" | "none";

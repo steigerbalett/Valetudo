@@ -35,7 +35,7 @@ const FullCleanupButtonItem = (): React.ReactElement => {
                 body: "The robot needs to return to the dock on its own to save the newly created map. Do not interfere with the cleanup or else it won't be saved."
             }}
             action={() => {
-                executeBasicControlCommand("start");
+                executeBasicControlCommand({command: "start"});
             }}
             actionLoading={basicControlIsExecuting}
         />

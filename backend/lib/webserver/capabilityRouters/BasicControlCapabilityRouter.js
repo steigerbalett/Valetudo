@@ -3,8 +3,8 @@ const CapabilityRouter = require("./CapabilityRouter");
 class BasicControlCapabilityRouter extends CapabilityRouter {
     initRoutes() {
         const methodMap = {
-            "start": () => {
-                return this.capability.start();
+            "start": (body) => {
+                return this.capability.start(body.ignoreSegmentSettings === true ? {ignoreSegmentSettings: true} : undefined);
             },
             "stop": () => {
                 return this.capability.stop();
@@ -22,7 +22,7 @@ class BasicControlCapabilityRouter extends CapabilityRouter {
 
             if (method) {
                 try {
-                    await method();
+                    await method(req.body);
                     res.sendStatus(200);
                 } catch (e) {
                     this.sendErrorResponse(req, res, e);
