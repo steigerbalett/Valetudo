@@ -297,6 +297,17 @@ class DreameMovaV50UltraValetudoRobot extends DreameGen4ValetudoRobot {
                 quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.FAN_SPEED_ONE_TIME_TURBO),
                 quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.AUTOMATIC_LIDAR_TOWER_RETRACTION),
                 quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.STATUS_LED),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.MOP_TEMPERATURE),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.LOW_AREA_CLEANING_FREQUENCY),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.DND_NO_RESUME),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.DND_NO_AUTO_EMPTY),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.DND_REDUCED_VOLUME),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.HAIR_COMPRESSION),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.SMART_MOP_WASHING),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.UV_LIGHT),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.STAIN_HANDLING),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.LARGE_PARTICLE_BOOST),
+                quirkFactory.getQuirk(DreameQuirkFactory.KNOWN_QUIRKS.PET_AREA_CLEANING),
             ]
         }));
 

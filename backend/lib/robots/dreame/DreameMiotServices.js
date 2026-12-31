@@ -663,8 +663,29 @@ module.exports = {
                 CHARGING_LIMIT: {
                     PIID: 47
                 },
+                DND_NO_RESUME: {
+                    PIID: 14
+                },
+                DND_NO_AUTO_EMPTY: {
+                    PIID: 15
+                },
+                DND_REDUCED_VOLUME: {
+                    PIID: 16
+                },
+                SMART_MOP_WASHING: {
+                    PIID: 22
+                },
                 QUIET_MOP_DRYING: {
                     PIID: 27
+                },
+                HAIR_COMPRESSION: {
+                    PIID: 28
+                },
+                MOP_TEMPERATURE: {
+                    PIID: 46
+                },
+                LOW_AREA_CLEANING_FREQUENCY: {
+                    PIID: 51
                 },
                 DUSTBAG_AUTO_DRYING: {
                     PIID: 48
