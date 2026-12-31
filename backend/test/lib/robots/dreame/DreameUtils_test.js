@@ -73,7 +73,10 @@ describe("DreameUtils", () => {
         assert.deepStrictEqual(actual, {
             obstacleDetection: true,
             obstacleImages: true,
-            petObstacleDetection: true
+            petObstacleDetection: true,
+            stainDetection: true,
+            petAreaDetection: false,
+            largeParticleBoost: false
         });
 
         const actual2 = DreameUtils.DESERIALIZE_AI_SETTINGS(15);
@@ -81,7 +84,10 @@ describe("DreameUtils", () => {
         assert.deepStrictEqual(actual2, {
             obstacleDetection: true,
             obstacleImages: true,
-            petObstacleDetection: false
+            petObstacleDetection: false,
+            stainDetection: true,
+            petAreaDetection: false,
+            largeParticleBoost: false
         });
 
         const actual3 = DreameUtils.DESERIALIZE_AI_SETTINGS(4);
@@ -89,7 +95,10 @@ describe("DreameUtils", () => {
         assert.deepStrictEqual(actual3, {
             obstacleDetection: false,
             obstacleImages: true,
-            petObstacleDetection: false
+            petObstacleDetection: false,
+            stainDetection: false,
+            petAreaDetection: false,
+            largeParticleBoost: false
         });
     });
 
@@ -115,6 +124,8 @@ describe("DreameUtils", () => {
         });
 
         assert.strictEqual(actual3, 4);
+
+        assert.strictEqual(DreameUtils.SERIALIZE_AI_SETTINGS(DreameUtils.DESERIALIZE_AI_SETTINGS(3102)), 3102);
     });
 
 });

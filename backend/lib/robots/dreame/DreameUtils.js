@@ -102,6 +102,9 @@ class DreameUtils {
             obstacleDetection: !!(input & 0b00000010),
             obstacleImages: !!(input & 0b00000100),
             petObstacleDetection: !!(input & 0b00010000),
+            stainDetection: !!(input & 0b00001000),
+            petAreaDetection: !!(input & 0b10000000000),
+            largeParticleBoost: !!(input & 0b100000000000),
         };
     }
 
@@ -115,6 +118,9 @@ class DreameUtils {
         serializedValue |= input.obstacleDetection ? 0b00000010 : 0;
         serializedValue |= input.obstacleImages ? 0b00000100 : 0;
         serializedValue |= input.petObstacleDetection ? 0b00010000 : 0;
+        serializedValue |= input.stainDetection ? 0b00001000 : 0;
+        serializedValue |= input.petAreaDetection ? 0b10000000000 : 0;
+        serializedValue |= input.largeParticleBoost ? 0b100000000000 : 0;
 
         return serializedValue;
     }
@@ -125,6 +131,9 @@ class DreameUtils {
  * @property {boolean} obstacleDetection
  * @property {boolean} petObstacleDetection
  * @property {boolean} obstacleImages
+ * @property {boolean} [stainDetection]
+ * @property {boolean} [petAreaDetection]
+ * @property {boolean} [largeParticleBoost]
  */
 
 /**
@@ -163,6 +172,7 @@ class DreameUtils {
  * @property {number} [SbrushExtrSwitch]
  * @property {number} [MopExtrSwitch]
  * @property {number} [ExtrFreq]
+ * @property {number} [UVLight]
  * 
  */
 

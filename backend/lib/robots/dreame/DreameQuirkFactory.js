@@ -1179,9 +1179,273 @@ class DreameQuirkFactory {
                         );
                     }
                 });
+            case DreameQuirkFactory.KNOWN_QUIRKS.MOP_TEMPERATURE:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Mop Temperature",
+                    description: "Select if the robot should mop with warm mops.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.MOP_TEMPERATURE.PIID,
+                    values: {"normal": 0, "warm": 1}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.LOW_AREA_CLEANING_FREQUENCY:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Low Area Cleaning Frequency",
+                    description: "Select how often the robot should clean low areas such as those below furniture.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.LOW_AREA_CLEANING_FREQUENCY.PIID,
+                    values: {"weekly": 0, "daily": 1}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.DND_NO_RESUME:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Do Not Disturb: Don't Resume",
+                    description: "When enabled, the robot will not resume an interrupted cleanup during the do not disturb period.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.DND_NO_RESUME.PIID,
+                    values: {"on": 1, "off": 0}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.DND_NO_AUTO_EMPTY:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Do Not Disturb: Don't Auto-Empty",
+                    description: "When enabled, the dock will not empty the robot during the do not disturb period.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.DND_NO_AUTO_EMPTY.PIID,
+                    values: {"on": 1, "off": 0}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.DND_REDUCED_VOLUME:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Do Not Disturb: Reduced Volume",
+                    description: "When enabled, the robot will be quieter when speaking during the do not disturb period.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.DND_REDUCED_VOLUME.PIID,
+                    values: {"on": 1, "off": 0}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.HAIR_COMPRESSION:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Hair Compression",
+                    description: "When enabled, the dock will compress hair to save space in the dustbag.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.HAIR_COMPRESSION.PIID,
+                    values: {"on": 1, "off": 0}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.SMART_MOP_WASHING:
+                return this.getPropertyQuirk({
+                    id: id,
+                    title: "Automatic Mop Wash Intensity",
+                    description: "When enabled, the dock decides on its own how intensely to wash the mops. " +
+                        "The settings for mop wash intensity and temperature might be ignored.",
+                    siid: DreameMiotServices["GEN2"].MOP_EXPANSION.SIID,
+                    piid: DreameMiotServices["GEN2"].MOP_EXPANSION.PROPERTIES.SMART_MOP_WASHING.PIID,
+                    values: {"on": 1, "off": 0}
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.UV_LIGHT:
+                return new Quirk({
+                    id: id,
+                    title: "UV Treatment",
+                    description: "Disinfect using the UV-C light built into the dock.",
+                    options: ["on", "off"],
+                    getter: async () => {
+                        return this.mapFromFirmware({"on": 1, "off": 0}, (await this.readMiscTunables()).UVLight);
+                    },
+                    setter: async (value) => {
+                        await this.writeMiscTunable({UVLight: this.mapToFirmware({"on": 1, "off": 0}, value)});
+                    }
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.STAIN_HANDLING:
+                return new Quirk({
+                    id: id,
+                    title: "Stain Detection",
+                    description: "Select if the camera should detect stains and liquids and if the robot should avoid them. " +
+                        "Requires AI obstacle avoidance to be enabled.",
+                    options: ["off", "detect", "avoid"],
+                    getter: async () => {
+                        if (!(await this.readAISettings()).stainDetection) {
+                            return "off";
+                        }
+
+                        return this.mapFromFirmware(
+                            {"detect": 1, "avoid": 2},
+                            (await this.readMiscTunables()).StainIdentify
+                        );
+                    },
+                    setter: async (value) => {
+                        const isEnabled = this.mapToFirmware({"off": false, "detect": true, "avoid": true}, value);
+
+                        await this.updateAISettings({stainDetection: isEnabled});
+                        if (isEnabled) {
+                            await this.writeMiscTunable({StainIdentify: value === "avoid" ? 2 : 1});
+                        }
+                    }
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.LARGE_PARTICLE_BOOST:
+                return new Quirk({
+                    id: id,
+                    title: "Large Particle Boost",
+                    description: "When enabled, the robot will increase its suction power for large particles detected by the camera.",
+                    options: ["on", "off"],
+                    getter: async () => {
+                        return (await this.readAISettings()).largeParticleBoost ? "on" : "off";
+                    },
+                    setter: async (value) => {
+                        await this.updateAISettings({
+                            largeParticleBoost: this.mapToFirmware({"on": true, "off": false}, value)
+                        });
+                    }
+                });
+            case DreameQuirkFactory.KNOWN_QUIRKS.PET_AREA_CLEANING:
+                return new Quirk({
+                    id: id,
+                    title: "Pet Area Cleaning",
+                    description: "When enabled, the robot will detect areas used by pets and clean them more thoroughly. " +
+                        "Requires AI obstacle avoidance to be enabled.",
+                    options: ["on", "off"],
+                    getter: async () => {
+                        return this.mapFromFirmware({"on": 1, "off": 0}, (await this.readMiscTunables()).PetPartClean);
+                    },
+                    setter: async (value) => {
+                        const isEnabled = this.mapToFirmware({"on": true, "off": false}, value);
+
+                        await this.updateAISettings({petAreaDetection: isEnabled});
+                        await this.writeMiscTunable({PetPartClean: isEnabled ? 1 : 0});
+                    }
+                });
             default:
                 throw new Error(`There's no quirk with id ${id}`);
         }
+    }
+
+    /**
+     * @private
+     * @param {object} options
+     * @param {string} options.id
+     * @param {string} options.title
+     * @param {string} options.description
+     * @param {number} options.siid
+     * @param {number} options.piid
+     * @param {Object<string, number|string>} options.values
+     * @returns {Quirk}
+     */
+    getPropertyQuirk(options) {
+        return new Quirk({
+            id: options.id,
+            title: options.title,
+            description: options.description,
+            options: Object.keys(options.values),
+            getter: async () => {
+                return this.mapFromFirmware(
+                    options.values,
+                    await this.robot.miotHelper.readProperty(options.siid, options.piid)
+                );
+            },
+            setter: async (value) => {
+                await this.robot.miotHelper.writeProperty(
+                    options.siid,
+                    options.piid,
+                    this.mapToFirmware(options.values, value)
+                );
+            }
+        });
+    }
+
+    /**
+     * @private
+     * @param {Object<string, any>} values
+     * @param {any} value
+     * @returns {string}
+     */
+    mapFromFirmware(values, value) {
+        const key = Object.keys(values).find(k => values[k] === value);
+
+        if (key === undefined) {
+            throw new Error(`Received invalid value ${value}`);
+        }
+
+        return key;
+    }
+
+    /**
+     * @private
+     * @param {Object<string, any>} values
+     * @param {string} value
+     * @returns {any}
+     */
+    mapToFirmware(values, value) {
+        if (!Object.hasOwn(values, value)) {
+            throw new Error(`Received invalid value ${value}`);
+        }
+
+        return values[value];
+    }
+
+    /**
+     * @private
+     * @returns {Promise<import("./DreameUtils").MISC_TUNABLES>}
+     */
+    async readMiscTunables() {
+        return DreameUtils.DESERIALIZE_MISC_TUNABLES(await this.robot.miotHelper.readProperty(
+            DreameMiotServices["GEN2"].VACUUM_2.SIID,
+            DreameMiotServices["GEN2"].VACUUM_2.PROPERTIES.MISC_TUNABLES.PIID
+        ));
+    }
+
+    /**
+     * @private
+     * @param {import("./DreameUtils").MISC_TUNABLES} tunable
+     * @returns {Promise<void>}
+     */
+    async writeMiscTunable(tunable) {
+        await this.robot.miotHelper.writeProperty(
+            DreameMiotServices["GEN2"].VACUUM_2.SIID,
+            DreameMiotServices["GEN2"].VACUUM_2.PROPERTIES.MISC_TUNABLES.PIID,
+            DreameUtils.SERIALIZE_MISC_TUNABLES_SINGLE_TUNABLE(tunable)
+        );
+    }
+
+    /**
+     * @private
+     * @returns {Promise<import("./DreameUtils").AI_SETTINGS>}
+     */
+    async readAISettings() {
+        return DreameUtils.DESERIALIZE_AI_SETTINGS(await this.readRawAISettings());
+    }
+
+    /**
+     * @private
+     * @returns {Promise<number>}
+     */
+    async readRawAISettings() {
+        const res = await this.robot.miotHelper.readProperty(
+            DreameMiotServices["GEN2"].VACUUM_2.SIID,
+            DreameMiotServices["GEN2"].VACUUM_2.PROPERTIES.AI_CAMERA_SETTINGS.PIID
+        );
+
+        if (!Number.isInteger(res)) {
+            throw new Error(`Received invalid value ${res}`);
+        }
+
+        return res;
+    }
+
+    /**
+     * @private
+     * @param {Partial<import("./DreameUtils").AI_SETTINGS>} settings
+     * @returns {Promise<void>}
+     */
+    async updateAISettings(settings) {
+        const raw = await this.readRawAISettings();
+        const current = DreameUtils.DESERIALIZE_AI_SETTINGS(raw);
+        const unknownBits = raw & ~DreameUtils.SERIALIZE_AI_SETTINGS(current); // These need to stay as they are
+
+        await this.robot.miotHelper.writeProperty(
+            DreameMiotServices["GEN2"].VACUUM_2.SIID,
+            DreameMiotServices["GEN2"].VACUUM_2.PROPERTIES.AI_CAMERA_SETTINGS.PIID,
+            unknownBits | DreameUtils.SERIALIZE_AI_SETTINGS({...current, ...settings})
+        );
     }
 }
 
@@ -1211,7 +1475,18 @@ DreameQuirkFactory.KNOWN_QUIRKS = {
     OBSTACLE_RETRY_CLEAN_LATER: "15f0a896-c563-4560-b897-a586bd33a312",
     FAN_SPEED_ONE_TIME_TURBO: "017c40b7-dc24-48e8-a6e0-19d66528fa6d",
     AUTOMATIC_LIDAR_TOWER_RETRACTION: "3cdbd667-0729-4b18-8aa0-74dfc613e1c3",
-    STATUS_LED: "be8d6b24-65e0-42ce-8ee4-3739c407c988"
+    STATUS_LED: "be8d6b24-65e0-42ce-8ee4-3739c407c988",
+    MOP_TEMPERATURE: "0f1a3c5e-6f0b-4c39-9c0e-5b0e7c1d2a61",
+    LOW_AREA_CLEANING_FREQUENCY: "c7d3c0de-4c54-4b1f-8f5a-1d5b6a4c9e72",
+    DND_NO_RESUME: "1c9d5a70-8e4b-4f26-a3d1-6b7f0c2e9d48",
+    DND_NO_AUTO_EMPTY: "a4f7e3b2-5d19-4c8a-9e60-2f1b8d7c3a95",
+    DND_REDUCED_VOLUME: "6d2b9c81-f05e-4a37-8b14-c9e3a7d05f62",
+    HAIR_COMPRESSION: "d80e4f3a-27b6-4915-ac5d-1e9b6f7a2c04",
+    SMART_MOP_WASHING: "39a6c1e7-b84d-4702-95f8-7d0c2e5b1fa3",
+    UV_LIGHT: "f2c5b7d9-0a63-4e18-b7c4-8a1d6e3f9b50",
+    STAIN_HANDLING: "84e1d6a0-c73f-4b92-a05e-5f9c2b8d7e16",
+    LARGE_PARTICLE_BOOST: "b7930f5c-6e2a-4d81-8c47-0d5a9e1b3f28",
+    PET_AREA_CLEANING: "2e6f8a4d-91c0-4735-be82-a3d7f5c06b19"
 };
 
 module.exports = DreameQuirkFactory;
