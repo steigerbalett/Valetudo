@@ -31,7 +31,9 @@ const CurrentStatistics = (): React.ReactElement => {
             );
         }
 
-        return currentStatistics.map((stat, i) => {
+        return currentStatistics.filter(stat => {
+            return stat.type !== "drying_time_left" || stat.value > 0;
+        }).map((stat, i) => {
             return (
                 <Grid2 size="grow" container direction="column" key={i}>
                     <Grid2>

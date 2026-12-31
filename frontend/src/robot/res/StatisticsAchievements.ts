@@ -139,4 +139,6 @@ export const statisticsAchievements: Record<ValetudoDataPointType, Array<Statist
             description: "Your robot has done its first 10 cleanups"
         }
     ],
+    "progress": [],
+    "drying_time_left": []
 };

@@ -99,6 +99,8 @@ HassAnchor.ANCHOR = Object.freeze({
     CONSUMABLE_VALUE: "consumable_value_",
     CURRENT_STATISTICS_TIME: "current_statistics_time",
     CURRENT_STATISTICS_AREA: "current_statistics_area",
+    CURRENT_STATISTICS_PROGRESS: "current_statistics_progress",
+    CURRENT_STATISTICS_DRYING_TIME_LEFT: "current_statistics_drying_time_left",
     TOTAL_STATISTICS_TIME: "total_statistics_time",
     TOTAL_STATISTICS_AREA: "total_statistics_area",
     TOTAL_STATISTICS_COUNT: "total_statistics_count",

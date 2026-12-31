@@ -571,7 +571,7 @@ export interface UpdaterState {
     downloadPath?: string;
 }
 
-export type ValetudoDataPointType = "count" | "time" | "area"
+export type ValetudoDataPointType = "count" | "time" | "area" | "progress" | "drying_time_left"
 
 export interface ValetudoDataPoint {
     timestamp: string,

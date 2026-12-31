@@ -27,6 +27,7 @@ class DreameGen2ValetudoRobot extends DreameValetudoRobot {
      * @param {object} options.operationModes
      * @param {boolean} [options.detailedAttachmentReport]
      * @param {boolean} [options.highResolutionWaterGrades]
+     * @param {boolean} [options.reportsProgress]
      * @param {import("../../Configuration")} options.config
      * @param {import("../../ValetudoEventStore")} options.valetudoEventStore
      */
@@ -231,7 +232,25 @@ class DreameGen2ValetudoRobot extends DreameValetudoRobot {
                 area: {
                     siid: MIOT_SERVICES.VACUUM_2.SIID,
                     piid: MIOT_SERVICES.VACUUM_2.PROPERTIES.CLEANING_AREA.PIID
-                }
+                },
+                ...(options.reportsProgress === true ? {
+                    progress: {
+                        siid: MIOT_SERVICES.VACUUM_2.SIID,
+                        piid: MIOT_SERVICES.VACUUM_2.PROPERTIES.CLEANING_PROGRESS.PIID
+                    },
+                    dryingProgress: {
+                        siid: MIOT_SERVICES.VACUUM_2.SIID,
+                        piid: MIOT_SERVICES.VACUUM_2.PROPERTIES.MOP_DRYING_PROGRESS.PIID
+                    },
+                    dryingTime: {
+                        siid: MIOT_SERVICES.VACUUM_2.SIID,
+                        piid: MIOT_SERVICES.VACUUM_2.PROPERTIES.MOP_DRYING_TIME.PIID
+                    },
+                    quietDrying: {
+                        siid: MIOT_SERVICES.MOP_EXPANSION.SIID,
+                        piid: MIOT_SERVICES.MOP_EXPANSION.PROPERTIES.QUIET_MOP_DRYING.PIID
+                    }
+                } : {})
             }
         }));
 

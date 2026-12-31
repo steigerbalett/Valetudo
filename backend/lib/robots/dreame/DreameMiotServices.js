@@ -357,6 +357,12 @@ module.exports = {
                 },
                 MISC_TUNABLES: {
                     PIID: 50
+                },
+                CLEANING_PROGRESS: {
+                    PIID: 63
+                },
+                MOP_DRYING_PROGRESS: {
+                    PIID: 64
                 }
             },
             ACTIONS: {
