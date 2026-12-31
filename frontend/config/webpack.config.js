@@ -140,6 +140,18 @@ module.exports = function (webpackEnv) {
       strictExportPresence: true,
       rules: [
         {
+          // Texts are translated by our own jsx runtime
+          test: /\.(ts|tsx)$/,
+          include: paths.appSrc,
+          exclude: path.join(paths.appSrc, "i18n"),
+          resolve: {
+            alias: {
+              "react/jsx-runtime$": path.join(paths.appSrc, "i18n/jsx-runtime.ts"),
+              "react/jsx-dev-runtime$": path.join(paths.appSrc, "i18n/jsx-runtime.ts"),
+            },
+          },
+        },
+        {
           oneOf: [
             {
               test: [/\.avif$/, /\.bmp$/, /\.gif$/, /\.jpe?g$/, /\.png$/],

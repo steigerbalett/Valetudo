@@ -1,11 +1,13 @@
 const express = require("express");
 const fs = require("fs");
 const nestedProperty = require("nested-property");
+const path = require("path");
 const RateLimit = require("express-rate-limit");
 
 const capabilities = require("../core/capabilities");
 const Logger = require("../Logger");
 const Tools = require("../utils/Tools");
+const TranslationProvider = require("../utils/TranslationProvider");
 const {SSEHub, SSEMiddleware} = require("./middlewares/sse");
 
 class ValetudoRouter {
@@ -27,6 +29,13 @@ class ValetudoRouter {
             windowMs: 30*1000,
             max: 30,
             keyGenerator: () => "global"
+        });
+
+        this.translationProvider = new TranslationProvider({
+            directories: [
+                path.join(__dirname, "../../..", "frontend/build/locales"),
+                path.join(path.dirname(this.config.location), "valetudo_locales")
+            ]
         });
 
         this.initRoutes();
@@ -85,6 +94,20 @@ class ValetudoRouter {
                 release: Tools.GET_VALETUDO_VERSION(),
                 commit: Tools.GET_COMMIT_ID()
             });
+        });
+
+        this.router.get("/translations", this.limiter, (req, res) => {
+            res.json(this.translationProvider.getAvailableTranslations());
+        });
+
+        this.router.get("/translations/:id", this.limiter, (req, res) => {
+            const translation = this.translationProvider.getTranslation(String(req.params.id));
+
+            if (translation !== null) {
+                res.json(translation);
+            } else {
+                res.sendStatus(404);
+            }
         });
 
         this.router.get("/log/content", this.limiter, (req, res) => {

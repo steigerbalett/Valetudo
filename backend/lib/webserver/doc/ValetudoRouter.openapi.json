@@ -117,6 +117,81 @@
       }
     }
   },
+  "/api/v2/valetudo/translations": {
+    "get": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Get available translations of the UI",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v2/valetudo/translations/{id}": {
+    "get": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Get a translation of the UI",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "There is no translation for this language"
+        }
+      }
+    }
+  },
   "/api/v2/valetudo/log/content": {
     "get": {
       "tags": [
