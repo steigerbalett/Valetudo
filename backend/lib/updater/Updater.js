@@ -1,10 +1,12 @@
 const fs = require("fs");
+const GithubForkValetudoUpdateProvider = require("./lib/update_provider/GithubForkValetudoUpdateProvider");
 const GithubValetudoNightlyUpdateProvider = require("./lib/update_provider/GithubValetudoNightlyUpdateProvider");
 const GithubValetudoUpdateProvider = require("./lib/update_provider/GithubValetudoUpdateProvider");
 const Logger = require("../Logger");
 const NullUpdateProvider = require("./lib/update_provider/NullUpdateProvider");
 const States = require("../entities/core/updater");
 const Steps = require("./lib/steps");
+const UpdateChannel = require("./lib/UpdateChannel");
 
 
 class Updater {
@@ -45,7 +47,10 @@ class Updater {
         clearTimeout(this.pendingCleanupTimeout);
         this.cleanupHandler();
 
-        switch (updaterConfig.updateProvider.type) {
+        switch (UpdateChannel.getUpdateProviderType(updaterConfig.updateProvider)) {
+            case GithubForkValetudoUpdateProvider.TYPE:
+                this.updateProvider = new GithubForkValetudoUpdateProvider();
+                break;
             case GithubValetudoUpdateProvider.TYPE:
                 this.updateProvider = new GithubValetudoUpdateProvider();
                 break;

@@ -97,12 +97,12 @@ const FriendlyNameEditModalListMenuItem = (): React.ReactElement => {
 
 const updateProviders : Array<SelectListMenuItemOption> = [
     {
-        value: "github",
-        label: "Release"
+        value: "github_fork",
+        label: "MOVA 50 DE SBMOD"
     },
     {
-        value: "github_nightly",
-        label: "Nightly"
+        value: "github",
+        label: "Main (Original)"
     }
 ];
 

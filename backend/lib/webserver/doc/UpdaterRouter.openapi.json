@@ -98,6 +98,7 @@
                     "type": "string",
                     "enum": [
                       "github",
+                      "github_fork",
                       "github_nightly"
                     ]
                   }
@@ -123,6 +124,7 @@
                   "type": "string",
                   "enum": [
                     "github",
+                    "github_fork",
                     "github_nightly"
                   ]
                 }
@@ -130,9 +132,15 @@
             },
             "examples": {
               "release":{
-                "description": "Use the Github Release update provider",
+                "description": "Use the Github Release update provider for the original Valetudo",
                 "value": {
                   "updateProvider": "github"
+                }
+              },
+              "fork":{
+                "description": "Use the Github Release update provider for this fork",
+                "value": {
+                  "updateProvider": "github_fork"
                 }
               },
               "nightly":{
