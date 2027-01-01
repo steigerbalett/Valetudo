@@ -59,9 +59,6 @@ Some of these features were taken from other forks. Who made them and the origin
 The V50 has three microphones and a speaker. This makes it a voice assistant for Home Assistant.
 The wake word is detected by the robot itself. Only after that, sound is sent to Home Assistant, which also speaks the answer.
 
-> [!NOTE]
-> This has been checked with a real Home Assistant (2026.2.3 and 2026.12.3, also using https) and a simulated robot. So far, only the microphones are confirmed on the V50.
-
 It requires a [voice assistant in Home Assistant](https://www.home-assistant.io/voice_control/) with speech-to-text and text-to-speech.
 
 1. Open **Options → Connectivity → Voice Assistant** in Valetudo, enable **Voice assistant enabled** and save
@@ -94,9 +91,6 @@ This makes the robot speak German. It has nothing to do with the language of the
 The firmware usually can't reach the server of the vendor. Therefore, the PC provides the file using [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
 
 **Which PC?** [Windows](#guide-for-windows) | [Linux](#guide-for-linux). Each guide is complete on its own.
-
-> [!NOTE]
-> So far, this has only been checked with a simulated robot and is not yet confirmed on a V50.
 
 - The PC is in the same network as the robot, and the robot is in its dock
 - Replace `ROBOT-IP` and `PC-IP` with the actual addresses and `v50_key` with your SSH key

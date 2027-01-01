@@ -59,9 +59,6 @@ Einige Funktionen stammen aus anderen Forks. Von wem sie sind und die Original-C
 Der V50 hat drei Mikrofone und einen Lautsprecher. Damit wird er zum Sprachassistenten für Home Assistant.
 Das Aktivierungswort erkennt der Roboter selbst. Erst danach geht Ton an Home Assistant, das auch die Antwort spricht.
 
-> [!NOTE]
-> Geprüft ist das mit echtem Home Assistant (2026.2.3 und 2026.12.3, auch über https) und einem simulierten Roboter. Auf dem V50 bestätigt sind bisher nur die Mikrofone.
-
 Voraussetzung ist ein [Sprachassistent in Home Assistant](https://www.home-assistant.io/voice_control/) mit Spracherkennung und Sprachausgabe.
 
 1. In Valetudo **Optionen → Verbindungen → Sprachassistent** öffnen, **Sprachassistent eingeschaltet** anhaken und speichern
@@ -94,9 +91,6 @@ Damit spricht der Roboter Deutsch. Mit der Sprache der Weboberfläche hat das ni
 Die Firmware erreicht den Server des Herstellers meist nicht, deshalb stellt der PC die Datei mit [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge) bereit.
 
 **Welcher PC?** [Windows](#anleitung-für-windows) | [Linux](#anleitung-für-linux). Jede Anleitung ist für sich vollständig.
-
-> [!NOTE]
-> Der Ablauf ist bisher nur mit einem simulierten Roboter geprüft, noch nicht auf einem V50 bestätigt.
 
 - Der PC ist im selben Netzwerk wie der Roboter, und der Roboter steht in der Station
 - `ROBOTER-IP` und `PC-IP` ersetzt du durch die echten Adressen, `v50_key` durch deinen SSH-Schlüssel
