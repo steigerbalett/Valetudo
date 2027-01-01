@@ -43,6 +43,8 @@ import LanguageSelector from "./LanguageSelector";
 import ValetudoEvents from "./ValetudoEvents";
 import {Capability, useDuststreamingConfigurationQuery} from "../api";
 import {useCapabilitiesSupported} from "../CapabilitiesProvider";
+import {useLocalStorage} from "../hooks";
+import CollapsibleListSubheader from "./CollapsibleListSubheader";
 import {
     RobotMonochromeIcon,
     SwaggerUIIcon,
@@ -73,6 +75,7 @@ interface MenuSubEntry {
 interface MenuSubheader {
     kind: "Subheader";
     title: string;
+    collapsible?: boolean;
     requiredCapabilities?: {
         capabilities: Capability[];
         type: "allof" | "anyof"
@@ -298,7 +301,8 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     },
     {
         kind: "Subheader",
-        title: "Misc"
+        title: "Misc",
+        collapsible: true
     },
     {
         kind: "MenuEntry",
@@ -356,6 +360,7 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
     setPaletteMode
 }): React.ReactElement => {
     const [drawerOpen, setDrawerOpen] = React.useState<boolean>(false);
+    const [collapsedMenuGroups, setCollapsedMenuGroups] = useLocalStorage<Array<string>>("collapsed-menu-groups", []);
     const currentLocation = useLocation()?.pathname;
     const robotCapabilities = useCapabilitiesSupported(...Object.values(Capability));
 
@@ -437,6 +442,15 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
             return hasRequiredCapability(entry);
         };
 
+        const toggleMenuGroup = (title: string) => {
+            if (collapsedMenuGroups.includes(title)) {
+                setCollapsedMenuGroups(collapsedMenuGroups.filter(other => other !== title));
+            } else {
+                setCollapsedMenuGroups([...collapsedMenuGroups, title]);
+            }
+        };
+        const linksCollapsed = collapsedMenuGroups.includes("Links");
+
         return (
             <Box
                 sx={{width: 250}}
@@ -473,6 +487,17 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                                     return null;
                                 }
 
+                                if (value.collapsible) {
+                                    return (
+                                        <CollapsibleListSubheader
+                                            key={`${idx}`}
+                                            title={value.title}
+                                            collapsed={collapsedMenuGroups.includes(value.title)}
+                                            onToggle={() => toggleMenuGroup(value.title)}
+                                        />
+                                    );
+                                }
+
                                 return (
                                     <ListSubheader
                                         key={`${idx}`}
@@ -490,6 +515,13 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
 
                             case "MenuEntry": {
                                 if (!menuEntryIsVisible(value)) {
+                                    return null;
+                                }
+
+                                const subheader = drawerMenuTree.slice(0, idx).reverse().find(other => {
+                                    return other.kind === "Subheader";
+                                });
+                                if (subheader && collapsedMenuGroups.includes(subheader.title)) {
                                     return null;
                                 }
 
@@ -534,70 +566,70 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                     <LanguageSelector/>
 
 
-                    <ListSubheader
-                        sx={{
-                            background: "transparent",
-                            userSelect: "none"
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        Links
-                    </ListSubheader>
-                    <ListItemButton
-                        component="a"
-                        href="./swagger/"
-                        target="_blank"
-                        rel="noopener"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <ListItemIcon>
-                            <SwaggerUIIcon/>
-                        </ListItemIcon>
-                        <ListItemText primary="Swagger UI"/>
-                    </ListItemButton>
-                    <Divider/>
-                    <ListItemButton
-                        component="a"
-                        href="https://valetudo.cloud"
-                        target="_blank"
-                        rel="noopener"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <ListItemIcon>
-                            <DocsIcon/>
-                        </ListItemIcon>
-                        <ListItemText primary="Docs"/>
-                    </ListItemButton>
-                    <ListItemButton
-                        component="a"
-                        href="https://github.com/Hypfer/Valetudo"
-                        target="_blank"
-                        rel="noopener"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <ListItemIcon>
-                            <GithubIcon/>
-                        </ListItemIcon>
-                        <ListItemText primary="Hypfer/Valetudo"/>
-                    </ListItemButton>
-                    <ListItemButton
-                        component="a"
-                        href="https://github.com/sponsors/Hypfer"
-                        target="_blank"
-                        rel="noopener"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <ListItemIcon>
-                            <ValetudoHeartMonochromeIcon/>
-                        </ListItemIcon>
-                        <ListItemText primary="Donate"/>
-                    </ListItemButton>
-
+                    <CollapsibleListSubheader
+                        title="Links"
+                        collapsed={linksCollapsed}
+                        onToggle={() => toggleMenuGroup("Links")}
+                    />
+                    {
+                        !linksCollapsed &&
+                        <>
+                            <ListItemButton
+                                component="a"
+                                href="./swagger/"
+                                target="_blank"
+                                rel="noopener"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <ListItemIcon>
+                                    <SwaggerUIIcon/>
+                                </ListItemIcon>
+                                <ListItemText primary="Swagger UI"/>
+                            </ListItemButton>
+                            <Divider/>
+                            <ListItemButton
+                                component="a"
+                                href="https://valetudo.cloud"
+                                target="_blank"
+                                rel="noopener"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <ListItemIcon>
+                                    <DocsIcon/>
+                                </ListItemIcon>
+                                <ListItemText primary="Docs"/>
+                            </ListItemButton>
+                            <ListItemButton
+                                component="a"
+                                href="https://github.com/Hypfer/Valetudo"
+                                target="_blank"
+                                rel="noopener"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <ListItemIcon>
+                                    <GithubIcon/>
+                                </ListItemIcon>
+                                <ListItemText primary="Hypfer/Valetudo"/>
+                            </ListItemButton>
+                            <ListItemButton
+                                component="a"
+                                href="https://github.com/sponsors/Hypfer"
+                                target="_blank"
+                                rel="noopener"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <ListItemIcon>
+                                    <ValetudoHeartMonochromeIcon/>
+                                </ListItemIcon>
+                                <ListItemText primary="Donate"/>
+                            </ListItemButton>
+                        </>
+                    }
 
                 </List>
             </Box>
         );
-    }, [currentLocation, paletteMode, setPaletteMode, robotCapabilities, duststreamingEnabled]);
+    }, [currentLocation, paletteMode, setPaletteMode, robotCapabilities, duststreamingEnabled, collapsedMenuGroups, setCollapsedMenuGroups]);
 
     const toolbarContent = React.useMemo(() => {
         switch (currentMenuEntry.kind) {
