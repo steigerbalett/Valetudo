@@ -20,6 +20,7 @@ Fork von [Valetudo](https://github.com/Hypfer/Valetudo) mit zusätzlichen Funkti
 | `feature/mqtt-dock-buttons` | Tasten für Moppwäsche und Trocknung (Chorty) |
 | `feature/mqtt-refresh-guard` | MQTT-Aktualisierungen überlappen sich nicht mehr (Chorty) |
 | `feature/voice-assistant` | Sprachassistent für Home Assistant mit Aktivierungswort auf dem Roboter |
+| `feature/collapsible-menu` | „Misc“ und „Links“ im Menü einklappen |
 | `feature/i18n` | Übersetzbare Oberfläche mit Deutsch, Französisch, Italienisch und Schwedisch, siehe [util/i18n](util/i18n/README.md) |
 | `fork/updater-and-releases` | Updater für diesen Fork, automatische Releases und Abgleich mit dem Original |
 

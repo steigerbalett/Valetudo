@@ -44,6 +44,7 @@
 ### User interface and updates
 
 - **Translated user interface** in German, French, Italian and Swedish. More languages are simple JSON files, see [util/i18n](util/i18n/README.md)
+- **Tidier menu:** The groups "Misc" and "Links" can be collapsed, which is remembered by the browser
 - **Own update channel** "MOVA 50 DE SBMOD", can be switched to "Main (Original)"
 - **Automatic releases** and a daily check for new Valetudo versions
 
