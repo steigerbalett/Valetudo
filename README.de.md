@@ -21,9 +21,9 @@
 
 ### Karte
 
-- **Karte drehen** in 90°-Schritten, gilt für alle Geräte ([Euclido](https://github.com/LjLies/Euclido))
-- **Flecken außerhalb der Räume ausblenden,** die durch Fenster und Spiegelungen entstehen ([Euclido](https://github.com/LjLies/Euclido))
-- **Zonen und Wände mit der Tastatur bearbeiten,** dazu „Rückgängig“ ([Euclido](https://github.com/LjLies/Euclido))
+- **Karte drehen** in 90°-Schritten, gilt für alle Geräte
+- **Flecken außerhalb der Räume ausblenden,** die durch Fenster und Spiegelungen entstehen
+- **Zonen und Wände mit der Tastatur bearbeiten,** dazu „Rückgängig“
 
   | Taste | Wirkung |
   | --- | --- |
@@ -33,12 +33,12 @@
   | Esc | Auswahl aufheben |
   | Strg+Z | Letzte Änderung zurücknehmen, in den Editoren für Sperren und Anmerkungen |
 
-- **Korrektur:** Beim Ziehen über eine andere Linie wird nicht mehr die falsche verschoben ([Euclido](https://github.com/LjLies/Euclido))
+- **Korrektur:** Beim Ziehen über eine andere Linie wird nicht mehr die falsche verschoben
 
 ### Home Assistant und MQTT
 
-- **Tasten für Moppwäsche und Mopptrocknung,** jeweils zum Starten und Stoppen ([Chorty](https://github.com/Chorty/Valetudo))
-- **MQTT-Aktualisierungen überlappen sich nicht mehr,** wenn der Roboter langsam antwortet ([Chorty](https://github.com/Chorty/Valetudo))
+- **Tasten für Moppwäsche und Mopptrocknung,** jeweils zum Starten und Stoppen
+- **MQTT-Aktualisierungen überlappen sich nicht mehr,** wenn der Roboter langsam antwortet
 
 ### Oberfläche und Updates
 
@@ -48,18 +48,7 @@
 
 Branches, Versionen und Automatik sind in [FORK.md](FORK.md) beschrieben.
 
-### Quellen der übernommenen Funktionen
-
-| Funktion | Original-Commits | Branch hier |
-| --- | --- | --- |
-| Karte drehen | Euclido: [`89269573`](https://github.com/LjLies/Euclido/commit/8926957367cf0967b85da3bc2f90427c7b4114c1), [`2d51db16`](https://github.com/LjLies/Euclido/commit/2d51db1630249aaa9e057c278c0c92527fbf1d93), [`715f0578`](https://github.com/LjLies/Euclido/commit/715f0578e6401370aa2875f7daa3740b9481c90a) | `feature/map-rotation` |
-| Flecken ausblenden | Euclido: [`f835bc93`](https://github.com/LjLies/Euclido/commit/f835bc935cee60a843be9f7c1afc806be13683c0), [`4d8f8619`](https://github.com/LjLies/Euclido/commit/4d8f8619903a8a6a9cdc3dd66f58d6ea9851f12e) | `feature/map-hide-specks` |
-| Tastatur und Rückgängig | Euclido: [`872c192c`](https://github.com/LjLies/Euclido/commit/872c192cefe6befde9f486a3d3e78ecadd0adc93), [`5feb4719`](https://github.com/LjLies/Euclido/commit/5feb4719ac5ddb13f0bf57bafaa504b670b956d3), [`feb91db6`](https://github.com/LjLies/Euclido/commit/feb91db6c9f93cb3c09feb5c170848438014a1c7) | `feature/map-keyboard` |
-| Korrektur beim Ziehen | Euclido: [`20ff6b35`](https://github.com/LjLies/Euclido/commit/20ff6b350dac79f0de6eb10bdbd114574d83f299) | `feature/map-drag-fix` |
-| Tasten für Moppwäsche und Trocknung | Chorty: [`ce472c11`](https://github.com/Chorty/Valetudo/commit/ce472c11e2ee353d73f41c3b0af306613fbf75d2) (teilweise) | `feature/mqtt-dock-buttons` |
-| MQTT ohne Überlappung | Chorty: [`6f3f3282`](https://github.com/Chorty/Valetudo/commit/6f3f3282000e9a6494068e3d0db22bb3fd836bca) (teilweise) | `feature/mqtt-refresh-guard` |
-
-Beide Projekte stehen wie Valetudo unter der [Apache-Lizenz 2.0](LICENSE). Bei jedem übernommenen Commit steht die Quelle in der Beschreibung.
+Einige Funktionen stammen aus anderen Forks. Von wem sie sind und die Original-Commits stehen in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Deutsches Sprachpaket einspielen
 

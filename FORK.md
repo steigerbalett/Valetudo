@@ -1,6 +1,6 @@
 # MOVA 50 DE SBMOD
 
-Fork von [Valetudo](https://github.com/Hypfer/Valetudo) mit zusätzlichen Funktionen für den MOVA V50 Ultra Complete und übersetzter Oberfläche. Alle Erweiterungen stehen in der [README](README.de.md).
+Fork von [Valetudo](https://github.com/Hypfer/Valetudo) mit zusätzlichen Funktionen für den MOVA V50 Ultra Complete und übersetzter Oberfläche. Alle Erweiterungen stehen in der [README](README.de.md), die Quellen in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Branches
 

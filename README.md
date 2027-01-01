@@ -21,9 +21,9 @@
 
 ### Map
 
-- **Rotate the map** in steps of 90°, applies to all devices ([Euclido](https://github.com/LjLies/Euclido))
-- **Hide specks outside the rooms** caused by windows and reflections ([Euclido](https://github.com/LjLies/Euclido))
-- **Edit zones and walls with the keyboard,** including undo ([Euclido](https://github.com/LjLies/Euclido))
+- **Rotate the map** in steps of 90°, applies to all devices
+- **Hide specks outside the rooms** caused by windows and reflections
+- **Edit zones and walls with the keyboard,** including undo
 
   | Key | Effect |
   | --- | --- |
@@ -33,12 +33,12 @@
   | Esc | Deselect |
   | Ctrl+Z | Undo the latest change, in the editors for restrictions and annotations |
 
-- **Fix:** Dragging something across another line no longer moves the wrong one ([Euclido](https://github.com/LjLies/Euclido))
+- **Fix:** Dragging something across another line no longer moves the wrong one
 
 ### Home Assistant and MQTT
 
-- **Buttons for mop washing and mop drying,** each to start and to stop ([Chorty](https://github.com/Chorty/Valetudo))
-- **MQTT refreshes no longer overlap** if the robot is slow to respond ([Chorty](https://github.com/Chorty/Valetudo))
+- **Buttons for mop washing and mop drying,** each to start and to stop
+- **MQTT refreshes no longer overlap** if the robot is slow to respond
 
 ### User interface and updates
 
@@ -48,18 +48,7 @@
 
 Branches, versions and automation are described in [FORK.md](FORK.md) (German).
 
-### Sources of the features taken from other forks
-
-| Feature | Original commits | Branch here |
-| --- | --- | --- |
-| Rotate the map | Euclido: [`89269573`](https://github.com/LjLies/Euclido/commit/8926957367cf0967b85da3bc2f90427c7b4114c1), [`2d51db16`](https://github.com/LjLies/Euclido/commit/2d51db1630249aaa9e057c278c0c92527fbf1d93), [`715f0578`](https://github.com/LjLies/Euclido/commit/715f0578e6401370aa2875f7daa3740b9481c90a) | `feature/map-rotation` |
-| Hide specks | Euclido: [`f835bc93`](https://github.com/LjLies/Euclido/commit/f835bc935cee60a843be9f7c1afc806be13683c0), [`4d8f8619`](https://github.com/LjLies/Euclido/commit/4d8f8619903a8a6a9cdc3dd66f58d6ea9851f12e) | `feature/map-hide-specks` |
-| Keyboard and undo | Euclido: [`872c192c`](https://github.com/LjLies/Euclido/commit/872c192cefe6befde9f486a3d3e78ecadd0adc93), [`5feb4719`](https://github.com/LjLies/Euclido/commit/5feb4719ac5ddb13f0bf57bafaa504b670b956d3), [`feb91db6`](https://github.com/LjLies/Euclido/commit/feb91db6c9f93cb3c09feb5c170848438014a1c7) | `feature/map-keyboard` |
-| Dragging fix | Euclido: [`20ff6b35`](https://github.com/LjLies/Euclido/commit/20ff6b350dac79f0de6eb10bdbd114574d83f299) | `feature/map-drag-fix` |
-| Buttons for mop washing and drying | Chorty: [`ce472c11`](https://github.com/Chorty/Valetudo/commit/ce472c11e2ee353d73f41c3b0af306613fbf75d2) (partially) | `feature/mqtt-dock-buttons` |
-| No overlapping MQTT refreshes | Chorty: [`6f3f3282`](https://github.com/Chorty/Valetudo/commit/6f3f3282000e9a6494068e3d0db22bb3fd836bca) (partially) | `feature/mqtt-refresh-guard` |
-
-Like Valetudo, both projects are licensed under the [Apache License 2.0](LICENSE). Every commit that was taken names its source in its description.
+Some of these features were taken from other forks. Who made them and the original commits are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Installing the German voice pack
 
