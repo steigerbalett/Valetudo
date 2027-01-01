@@ -1,6 +1,7 @@
 const express = require("express");
 const Logger = require("../Logger");
 const UpdateChannel = require("../updater/lib/UpdateChannel");
+const UpdateSource = require("../updater/lib/UpdateSource");
 
 class UpdaterRouter {
     /**
@@ -70,13 +71,25 @@ class UpdaterRouter {
             const currentConfig = this.config.get("updater");
 
             res.json({
-                updateProvider: UpdateChannel.getUpdateProviderType(currentConfig.updateProvider)
+                updateProvider: UpdateChannel.getUpdateProviderType(currentConfig.updateProvider),
+                customAddress: UpdateChannel.getCustomAddress(currentConfig.updateProvider)
             });
         });
 
         this.router.put("/config", this.validator, (req, res) => {
             if (typeof req.body.updateProvider === "string") {
                 const currentConfig = this.config.get("updater");
+                const customAddress = (req.body.customAddress ?? UpdateChannel.getCustomAddress(currentConfig.updateProvider)).trim();
+
+                if (customAddress !== "") {
+                    try {
+                        UpdateSource.parse(customAddress);
+                    } catch (e) {
+                        res.status(400).json(e.message);
+
+                        return;
+                    }
+                }
 
                 let newUpdateProviderConfig;
 
@@ -84,7 +97,8 @@ class UpdaterRouter {
                     case "github":
                     case "github_fork":
                     case "github_nightly":
-                        newUpdateProviderConfig = UpdateChannel.getConfigForUpdateProviderType(req.body.updateProvider);
+                    case "custom":
+                        newUpdateProviderConfig = UpdateChannel.getConfigForUpdateProviderType(req.body.updateProvider, customAddress);
                         break;
                 }
 

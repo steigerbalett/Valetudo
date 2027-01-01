@@ -136,8 +136,13 @@
                     "enum": [
                       "github",
                       "github_fork",
-                      "github_nightly"
+                      "github_nightly",
+                      "custom"
                     ]
+                  },
+                  "customAddress": {
+                    "type": "string",
+                    "description": "Only used by the update provider custom. Either owner/repository on GitHub or the URL of a directory with a valetudo_release_manifest.json"
                   }
                 }
               }
@@ -162,8 +167,13 @@
                   "enum": [
                     "github",
                     "github_fork",
-                    "github_nightly"
+                    "github_nightly",
+                    "custom"
                   ]
+                },
+                "customAddress": {
+                  "type": "string",
+                  "description": "Only used by the update provider custom. Either owner/repository on GitHub or the URL of a directory with a valetudo_release_manifest.json"
                 }
               }
             },
@@ -184,6 +194,13 @@
                 "description": "Use the Github Nightly update provider",
                 "value": {
                   "updateProvider": "github_nightly"
+                }
+              },
+              "custom":{
+                "description": "Use the releases of another fork",
+                "value": {
+                  "updateProvider": "custom",
+                  "customAddress": "owner/repository"
                 }
               }
             }

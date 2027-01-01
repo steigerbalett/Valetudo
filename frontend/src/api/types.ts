@@ -548,7 +548,8 @@ export interface CombinedVirtualRestrictionsProperties {
 }
 
 export interface UpdaterConfiguration {
-    updateProvider: "github" | "github_fork" | "github_nightly";
+    updateProvider: "github" | "github_fork" | "github_nightly" | "custom";
+    customAddress?: string;
 }
 
 export interface UpdaterRelease {
@@ -570,7 +571,7 @@ export interface UpdaterState {
     timestamp: string;
     metaData: UpdaterStateMetaData;
     busy: boolean;
-    type?: "unknown" | "not_embedded" | "not_docked" | "not_writable" | "not_enough_space" | "download_failed" | "no_matching_binary" | "missing_manifest" | "invalid_manifest" | "invalid_checksum";
+    type?: "unknown" | "not_embedded" | "not_docked" | "not_writable" | "not_enough_space" | "download_failed" | "no_matching_binary" | "missing_manifest" | "invalid_manifest" | "invalid_checksum" | "invalid_binary" | "invalid_address";
     message?: string;
     currentVersion?: string;
     version?: string;

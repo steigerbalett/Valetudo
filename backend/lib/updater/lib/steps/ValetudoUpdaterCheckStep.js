@@ -85,6 +85,10 @@ class ValetudoUpdaterCheckStep extends ValetudoUpdaterStep {
         } catch (e) {
             Logger.error("Error while fetching releases", e);
 
+            if (e instanceof ValetudoUpdaterError) {
+                throw e;
+            }
+
             throw new ValetudoUpdaterError(
                 ValetudoUpdaterError.ERROR_TYPE.DOWNLOAD_FAILED,
                 "Error while fetching releases"

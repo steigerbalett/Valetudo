@@ -178,7 +178,12 @@ const UpdaterStateComponent : React.FunctionComponent<{ state: UpdaterState | un
                     );
                 case "ValetudoUpdaterApplyPendingState":
                     return (
-                        <Typography>Successfully downloaded {state.version}</Typography>
+                        <>
+                            <Typography>Successfully downloaded {state.version}</Typography>
+                            <Typography variant="body2" color="textSecondary">
+                                The checksum is correct, the file fits the processor and it supports this robot
+                            </Typography>
+                        </>
                     );
                 case "ValetudoUpdaterDisabledState":
                     return (
