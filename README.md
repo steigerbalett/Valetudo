@@ -38,6 +38,7 @@
 ### Home Assistant and MQTT
 
 - **Buttons for mop washing and mop drying,** each to start and to stop
+- **Voice assistant:** The robot listens for a wake word and answers using Home Assistant, similar to an Echo. Off by default, see [Setting up the voice assistant](#setting-up-the-voice-assistant)
 - **MQTT refreshes no longer overlap** if the robot is slow to respond
 
 ### User interface and updates
@@ -49,6 +50,35 @@
 Branches, versions and automation are described in [FORK.md](FORK.md) (German).
 
 Some of these features were taken from other forks. Who made them and the original commits are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Setting up the voice assistant
+
+The V50 has three microphones and a speaker. This makes it a voice assistant for Home Assistant.
+The wake word is detected by the robot itself. Only after that, sound is sent to Home Assistant, which also speaks the answer.
+
+> [!NOTE]
+> This has been checked with a real Home Assistant (2026.2.3) and a simulated robot. So far, only the microphones are confirmed on the V50.
+
+It requires a [voice assistant in Home Assistant](https://www.home-assistant.io/voice_control/) with speech-to-text and text-to-speech.
+
+1. Open **Options → Connectivity → Voice Assistant** in Valetudo, enable **Voice assistant enabled** and save
+2. Click **Test speaker**. There should be four tones. The microphone level moves when you speak
+3. Say "Okay Nabu". The word and the time show up at **Last detected**, even without Home Assistant
+4. In Home Assistant, add the discovered ESPHome device at **Settings → Devices & services** and enter the key shown by Valetudo. If nothing was discovered, add the integration **ESPHome** using the IP address of the robot and port `6053`
+
+The page of the device in Home Assistant then offers:
+
+| Setting | Effect |
+| --- | --- |
+| Wake word, Wake word 2 | "Okay Nabu", "Hey Jarvis", "Hey Mycroft" or "Alexa". Two of them can be active at the same time |
+| Assistant, Assistant 2 | Which assistant answers to which wake word |
+| Mute microphone | Mutes the microphones of the robot |
+| Media player | Volume, announcements and music |
+
+- **Your own wake words** for [microWakeWord](https://github.com/kahrendt/microWakeWord) go into the folder `custom_wake_words` next to `configuration.yaml`, each as a `.json` and a `.tflite` file. They can be selected after restarting Home Assistant
+- **To cancel answers, announcements and timers,** say "Stop". The robot might not always hear it while it is speaking loudly itself
+- **While the robot is moving,** it doesn't listen, as it is too loud. This can be changed
+- **When disabled,** the microphones are off as well and nothing additional is running
 
 ## Installing the German voice pack
 

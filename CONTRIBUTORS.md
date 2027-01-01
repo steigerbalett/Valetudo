@@ -9,6 +9,8 @@ Dieser Fork baut auf der Arbeit anderer auf. Alle genannten Projekte stehen unte
 | [Valetudo](https://github.com/Hypfer/Valetudo) von Sören Beye (Hypfer) und [weiteren Mitwirkenden](https://github.com/Hypfer/Valetudo/graphs/contributors) | Das Original, auf dem alles basiert |
 | [Euclido](https://github.com/LjLies/Euclido) von LjL | Karte drehen, Flecken ausblenden, Tastatur und Rückgängig, Korrektur beim Ziehen |
 | [Valetudo-Fork von Chorty](https://github.com/Chorty/Valetudo) | Tasten für Moppwäsche und Trocknung, MQTT ohne Überlappung |
+| [microWakeWord](https://github.com/kahrendt/microWakeWord) von Kevin Ahrendt, [ESPHome](https://github.com/esphome/micro-wake-word-models), [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) der Open Home Foundation | Modelle der Aktivierungswörter für den Sprachassistenten |
+| [TensorFlow Lite Micro](https://github.com/tensorflow/tflite-micro) | Vorlage für die Aufbereitung des Tons bei der Erkennung |
 
 ## Übernommene Commits
 
@@ -34,6 +36,8 @@ This fork builds upon the work of others. All projects listed here are licensed 
 | [Valetudo](https://github.com/Hypfer/Valetudo) by Sören Beye (Hypfer) and [other contributors](https://github.com/Hypfer/Valetudo/graphs/contributors) | The original everything is based on |
 | [Euclido](https://github.com/LjLies/Euclido) by LjL | Map rotation, hiding specks, keyboard and undo, dragging fix |
 | [Valetudo fork by Chorty](https://github.com/Chorty/Valetudo) | Buttons for mop washing and drying, no overlapping MQTT refreshes |
+| [microWakeWord](https://github.com/kahrendt/microWakeWord) by Kevin Ahrendt, [ESPHome](https://github.com/esphome/micro-wake-word-models), [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) by the Open Home Foundation | Models of the wake words for the voice assistant |
+| [TensorFlow Lite Micro](https://github.com/tensorflow/tflite-micro) | Basis for the audio preprocessing of the detection |
 
 ## Commits taken from other forks
 

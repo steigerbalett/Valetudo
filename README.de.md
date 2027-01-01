@@ -38,6 +38,7 @@
 ### Home Assistant und MQTT
 
 - **Tasten für Moppwäsche und Mopptrocknung,** jeweils zum Starten und Stoppen
+- **Sprachassistent:** Der Roboter hört auf ein Aktivierungswort und antwortet über Home Assistant, wie ein Echo. Ab Werk ausgeschaltet, siehe [Sprachassistent einrichten](#sprachassistent-einrichten)
 - **MQTT-Aktualisierungen überlappen sich nicht mehr,** wenn der Roboter langsam antwortet
 
 ### Oberfläche und Updates
@@ -49,6 +50,35 @@
 Branches, Versionen und Automatik sind in [FORK.md](FORK.md) beschrieben.
 
 Einige Funktionen stammen aus anderen Forks. Von wem sie sind und die Original-Commits stehen in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Sprachassistent einrichten
+
+Der V50 hat drei Mikrofone und einen Lautsprecher. Damit wird er zum Sprachassistenten für Home Assistant.
+Das Aktivierungswort erkennt der Roboter selbst. Erst danach geht Ton an Home Assistant, das auch die Antwort spricht.
+
+> [!NOTE]
+> Geprüft ist das mit einem echten Home Assistant (2026.2.3) und einem simulierten Roboter. Auf dem V50 bestätigt sind bisher nur die Mikrofone.
+
+Voraussetzung ist ein [Sprachassistent in Home Assistant](https://www.home-assistant.io/voice_control/) mit Spracherkennung und Sprachausgabe.
+
+1. In Valetudo **Optionen → Verbindungen → Sprachassistent** öffnen, **Sprachassistent eingeschaltet** anhaken und speichern
+2. **Lautsprecher testen** drücken. Es sollten vier Töne zu hören sein. Beim Sprechen schlägt der Mikrofonpegel aus
+3. „Okay Nabu“ sagen. Unter **Zuletzt erkannt** erscheinen Wort und Uhrzeit, das geht schon ohne Home Assistant
+4. In Home Assistant unter **Einstellungen → Geräte & Dienste** das gefundene ESPHome-Gerät hinzufügen und den Schlüssel aus Valetudo eintragen. Wird nichts gefunden, die Integration **ESPHome** mit der IP-Adresse des Roboters und Port `6053` hinzufügen
+
+Auf der Seite des Geräts in Home Assistant gibt es dann:
+
+| Einstellung | Wirkung |
+| --- | --- |
+| Aktivierungswort, Aktivierungswort 2 | „Okay Nabu“, „Hey Jarvis“, „Hey Mycroft“ oder „Alexa“. Zwei Wörter können gleichzeitig aktiv sein |
+| Assistent, Assistent 2 | Welcher Assistent auf welches Wort antwortet |
+| Mute microphone | Schaltet die Mikrofone des Roboters stumm |
+| Media player | Lautstärke, Ansagen und Musik |
+
+- **Eigene Aktivierungswörter** im Format [microWakeWord](https://github.com/kahrendt/microWakeWord) gehören in den Ordner `custom_wake_words` neben der `configuration.yaml`, jeweils als `.json` und `.tflite`. Nach einem Neustart von Home Assistant stehen sie zur Auswahl
+- **Antworten, Ansagen und Timer abbrechen:** „Stop“ sagen. Solange der Roboter selbst laut spricht, versteht er das nicht immer
+- **Während der Fahrt** hört der Roboter nicht zu, weil er dann zu laut ist. Das lässt sich umstellen
+- **Ausgeschaltet** sind auch die Mikrofone aus, und es läuft nichts zusätzlich
 
 ## Deutsches Sprachpaket einspielen
 
