@@ -12,6 +12,7 @@
       "../frontend/build",
       "../build_metadata.json",
       "./lib/webserver/middlewares/res/egg_term.html",
+      "./lib/voice/wake_words",
       "../node_modules/swagger-ui-dist/swagger-ui.css",
       "./node_modules/swagger-ui-dist/swagger-ui.css"
     ]
@@ -25,7 +26,8 @@
     "ts-check": "tsc --noEmit",
     "test": "node --test \"test/**/*_test.js\"",
     "prepare_commit": "npm run lint_fix && npm run ts-check && npm run test",
-    "generate_code": "npm run generate_midea_protobufs",
+    "generate_code": "npm run generate_midea_protobufs && npm run generate_esphome_protobufs",
+    "generate_esphome_protobufs": "pbjs --es5 ./lib/voice/generated/esphome_protobufs.js ../assets/protobuf/esphome.proto",
     "generate_midea_protobufs": "pbjs --es5 ./lib/robots/midea/generated/midea_protobufs.js ../assets/protobuf/midea.proto",
     "pre_build": "npm run generate_code && node ../util/generate_build_metadata.js",
     "build": "npm run build_armv7 && npm run build_aarch64 && npm run build_armv7_lowmem",

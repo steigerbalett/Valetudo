@@ -49,6 +49,8 @@ import {
     fetchValetudoLog,
     fetchValetudoLogLevel,
     fetchVoicePackManagementState,
+    fetchVoiceAssistantConfiguration,
+    fetchVoiceAssistantStatus,
     fetchWifiStatus,
     fetchZoneProperties,
     sendAutoEmptyDockManualTriggerCommand,
@@ -81,6 +83,8 @@ import {
     sendValetudoEventInteraction,
     sendValetudoLogLevel,
     sendVoicePackManagementCommand,
+    sendVoiceAssistantConfiguration,
+    sendVoiceAssistantSpeakerTest,
     sendWifiConfiguration,
     subscribeToLogMessages,
     subscribeToMap,
@@ -194,6 +198,8 @@ import {
     ValetudoEventInteractionContext,
     ValetudoInformation,
     ValetudoMapAnnotation,
+    VoiceAssistantConfiguration,
+    VoiceAssistantConfigurationUpdate,
     VoicePackManagementCommand,
     WifiConfiguration,
     ZoneActionRequestParameters,
@@ -225,6 +231,8 @@ enum QueryKey {
     HTTPBasicAuth = "http_basic_auth",
     NetworkAdvertisementConfiguration = "network_advertisement_configuration",
     NetworkAdvertisementProperties = "network_advertisement_properties",
+    VoiceAssistantStatus = "voice_assistant_status",
+    VoiceAssistantConfiguration = "voice_assistant_configuration",
     NTPClientStatus = "ntp_client_status",
     NTPClientConfiguration = "ntp_client_configuration",
     Timers = "timers",
@@ -927,6 +935,47 @@ export const useNTPClientConfigurationMutation = () => {
             });
         },
         onError: useOnSettingsChangeError("NTP Client")
+    });
+};
+
+export const useVoiceAssistantStatusQuery = (refetchInterval?: number) => {
+    return useQuery({
+        queryKey: [QueryKey.VoiceAssistantStatus],
+        queryFn: fetchVoiceAssistantStatus,
+
+        staleTime: 1_000,
+        refetchInterval: refetchInterval
+    });
+};
+
+export const useVoiceAssistantConfigurationQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.VoiceAssistantConfiguration],
+        queryFn: fetchVoiceAssistantConfiguration,
+
+        staleTime: Infinity,
+    });
+};
+
+export const useVoiceAssistantConfigurationMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (configuration: VoiceAssistantConfigurationUpdate) => {
+            return sendVoiceAssistantConfiguration(configuration).then(fetchVoiceAssistantConfiguration).then((configuration) => {
+                queryClient.setQueryData<VoiceAssistantConfiguration>([QueryKey.VoiceAssistantConfiguration], configuration, {
+                    updatedAt: Date.now(),
+                });
+            });
+        },
+        onError: useOnSettingsChangeError("Voice Assistant")
+    });
+};
+
+export const useVoiceAssistantSpeakerTestMutation = () => {
+    return useMutation({
+        mutationFn: sendVoiceAssistantSpeakerTest,
+        onError: useOnCommandError("Voice Assistant")
     });
 };
 

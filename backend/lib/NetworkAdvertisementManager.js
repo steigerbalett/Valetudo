@@ -24,6 +24,8 @@ class NetworkAdvertisementManager {
 
         this.networkStateCheckTimeout = undefined;
         this.ipAddresses = "";
+        /** @type {Array<{name: string, type: string, port: number, txt: object}>} */
+        this.additionalServices = [];
 
         this.config.onUpdate((key) => {
             if (key === "networkAdvertisement") {
@@ -51,6 +53,23 @@ class NetworkAdvertisementManager {
             port: this.webserverPort,
             zeroconfHostname: Tools.GET_ZEROCONF_HOSTNAME()
         };
+    }
+
+    /**
+     * Advertises something that isn't the webserver
+     *
+     * @public
+     * @param {Array<{name: string, type: string, port: number, txt: object}>} services
+     */
+    setAdditionalServices(services) {
+        if (JSON.stringify(services) === JSON.stringify(this.additionalServices)) {
+            return;
+        }
+        this.additionalServices = services;
+
+        this.restart().catch((err) => {
+            Logger.warn("Error while restarting NetworkAdvertisementManager due to changed services", err);
+        });
     }
 
     /**
@@ -107,6 +126,10 @@ class NetworkAdvertisementManager {
 
         this.publishBonjourService(`Valetudo ${Tools.GET_HUMAN_READABLE_SYSTEM_ID()} Web`, "http");
         this.publishBonjourService(`Valetudo ${Tools.GET_HUMAN_READABLE_SYSTEM_ID()}`, "valetudo");
+
+        this.additionalServices.forEach(service => {
+            this.startBonjourService(service);
+        });
     }
 
     /**
@@ -126,15 +149,27 @@ class NetworkAdvertisementManager {
             txtRecords["name"] = this.valetudoHelper.getFriendlyName();
         }
 
+        this.startBonjourService({
+            name: name,
+            type: type,
+            port: this.webserverPort,
+            txt: txtRecords
+        });
+    }
+
+    /**
+     * @private
+     * @param {{name: string, type: string, port: number, txt: object}} options
+     */
+    startBonjourService({name, type, port, txt}) {
         const service = this.bonjourServer.publish({
             name: name,
             type: type,
             host: Tools.GET_ZEROCONF_HOSTNAME(),
-            port: this.webserverPort,
+            port: port,
             probe: false,
-            txt: txtRecords
+            txt: txt
         });
-
 
         service.on("up", () => {
             Logger.info("Bonjour service \"" + name + "\" with type \"" + type + "\" started");

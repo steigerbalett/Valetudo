@@ -1,10 +1,11 @@
 import {useCapabilitiesSupported} from "../../CapabilitiesProvider";
-import {Capability} from "../../api";
+import {Capability, useVoiceAssistantStatusQuery} from "../../api";
 import React from "react";
 import {LinkListMenuItem} from "../../components/list_menu/LinkListMenuItem";
 import {MQTTIcon} from "../../components/CustomIcons";
 import {
     AccessTime as NTPIcon,
+    Mic as VoiceAssistantIcon,
     VpnKey as AuthIcon,
     Wifi as WifiIcon,
     AutoFixHigh as NetworkAdvertisementIcon
@@ -19,6 +20,9 @@ const ConnectivityOptions = (): React.ReactElement => {
     ] = useCapabilitiesSupported(
         Capability.WifiConfiguration,
     );
+
+    const {data: voiceAssistantStatus} = useVoiceAssistantStatusQuery();
+    const voiceAssistantSupported = voiceAssistantStatus?.supported === true;
 
     const listItems = React.useMemo(() => {
         const items = [];
@@ -57,6 +61,18 @@ const ConnectivityOptions = (): React.ReactElement => {
             />
         );
 
+        if (voiceAssistantSupported) {
+            items.push(
+                <LinkListMenuItem
+                    key="voiceAssistant"
+                    url="/options/connectivity/voiceassistant"
+                    primaryLabel="Voice Assistant"
+                    secondaryLabel="Talk to Home Assistant using the microphones and the speaker of the robot"
+                    icon={<VoiceAssistantIcon/>}
+                />
+            );
+        }
+
         items.push(
             <LinkListMenuItem
                 key="networkAdvertisementSettings"
@@ -79,7 +95,8 @@ const ConnectivityOptions = (): React.ReactElement => {
 
         return items;
     }, [
-        wifiConfigurationCapabilitySupported
+        wifiConfigurationCapabilitySupported,
+        voiceAssistantSupported
     ]);
 
     return (

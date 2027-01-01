@@ -5,6 +5,7 @@ import {Capability} from "../api";
 import ConnectivityOptions from "./connectivity/ConnectivityOptions";
 import NTPConnectivityPage from "./connectivity/NTPConnectivityPage";
 import AuthSettingsPage from "./connectivity/AuthSettingsPage";
+import VoiceAssistantPage from "./connectivity/VoiceAssistantPage";
 import WifiConnectivityPage from "./connectivity/WifiConnectivityPage";
 import NetworkAdvertisementSettingsPage from "./connectivity/NetworkAdvertisementSettingsPage";
 import React from "react";
@@ -24,6 +25,7 @@ const OptionsRouter = (): React.ReactElement => {
             <Route path={"mqtt"} element={<MQTTConnectivityPage />} />
             <Route path={"networkadvertisement"} element={<NetworkAdvertisementSettingsPage />} />
             <Route path={"ntp"} element={<NTPConnectivityPage />} />
+            <Route path={"voiceassistant"} element={<VoiceAssistantPage />} />
 
             {wifiConfigurationCapabilitySupported && (
                 <Route path={"wifi"} element={<WifiConnectivityPage />} />

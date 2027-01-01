@@ -27,6 +27,7 @@ const TimerRouter = require("./TimerRouter");
 const Tools = require("../utils/Tools");
 const UpdaterRouter = require("./UpdaterRouter");
 const ValetudoEventRouter = require("./ValetudoEventRouter");
+const VoiceAssistantRouter = require("./VoiceAssistantRouter");
 
 class WebServer {
     /**
@@ -41,6 +42,7 @@ class WebServer {
      * @param {import("../Configuration")} options.config
      * @param {import("../PhoenixManager")} options.phoenixManager
      * @param {import("../utils/ValetudoHelper")} options.valetudoHelper
+     * @param {import("../voice/VoiceAssistantManager")} options.voiceAssistantManager
      */
     constructor(options) {
         const self = this;
@@ -141,6 +143,8 @@ class WebServer {
         this.app.use("/api/v2/networkadvertisement/", new NetworkAdvertisementManagerRouter({config: this.config, networkAdvertisementManager: options.networkAdvertisementManager, validator: this.validator}).getRouter());
 
         this.app.use("/api/v2/ntpclient/", new NTPClientRouter({config: this.config, ntpClient: options.ntpClient, validator: this.validator}).getRouter());
+
+        this.app.use("/api/v2/voiceassistant/", new VoiceAssistantRouter({voiceAssistantManager: options.voiceAssistantManager, validator: this.validator}).getRouter());
 
         this.app.use("/api/v2/timers/", new TimerRouter({config: this.config, robot: this.robot, validator: this.validator, scheduler: options.scheduler}).getRouter());
 

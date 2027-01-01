@@ -1,0 +1,181 @@
+{
+  "/api/v2/voiceassistant/status": {
+    "get": {
+      "tags": [
+        "VoiceAssistant"
+      ],
+      "summary": "Get voice assistant status",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "supported": {
+                    "type": "boolean",
+                    "description": "Whether the robot has microphones that can be used"
+                  },
+                  "running": {
+                    "type": "boolean"
+                  },
+                  "connected": {
+                    "type": "boolean",
+                    "description": "Whether Home Assistant is connected"
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "idle",
+                      "listening",
+                      "processing",
+                      "replying",
+                      "announcing",
+                      "ringing"
+                    ]
+                  },
+                  "recording": {
+                    "type": "boolean"
+                  },
+                  "suspended": {
+                    "type": "boolean",
+                    "description": "Not listening, as the robot is currently moving"
+                  },
+                  "microphoneMuted": {
+                    "type": "boolean"
+                  },
+                  "microphoneLevel": {
+                    "type": "number",
+                    "description": "dBFS"
+                  },
+                  "activeWakeWords": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lastWakeWord": {
+                    "type": "object",
+                    "properties": {
+                      "wakeWord": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v2/voiceassistant/config": {
+    "get": {
+      "tags": [
+        "VoiceAssistant"
+      ],
+      "summary": "Get voice assistant configuration",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceAssistantConfigDTO"
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "VoiceAssistant"
+      ],
+      "summary": "Update voice assistant configuration",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "enabled",
+                "microphoneGain",
+                "wakeSound",
+                "listenWhileCleaning"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "microphoneGain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "description": "dB"
+                },
+                "wakeSound": {
+                  "type": "boolean",
+                  "description": "Play a sound when the wake word was detected"
+                },
+                "listenWhileCleaning": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
+  "/api/v2/voiceassistant/actions": {
+    "put": {
+      "tags": [
+        "VoiceAssistant"
+      ],
+      "summary": "Play a sound to test the speaker",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "action"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "test_speaker"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  }
+}

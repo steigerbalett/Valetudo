@@ -59,6 +59,9 @@
           "duststreaming": {
             "$ref": "#/components/schemas/DuststreamingConfigDTO"
           },
+          "voiceAssistant": {
+            "$ref": "#/components/schemas/VoiceAssistantConfigDTO"
+          },
           "timers": {
             "type": "object"
           },
@@ -317,6 +320,59 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          }
+        }
+      },
+      "VoiceAssistantConfigDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "microphoneGain",
+          "wakeSound",
+          "listenWhileCleaning"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "microphoneGain": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 40,
+            "description": "dB"
+          },
+          "wakeSound": {
+            "type": "boolean",
+            "description": "Play a sound when the wake word was detected"
+          },
+          "listenWhileCleaning": {
+            "type": "boolean"
+          },
+          "encryptionKey": {
+            "type": "string",
+            "description": "base64. Generated the first time this is enabled"
+          },
+          "activeWakeWords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Selected in Home Assistant"
+          },
+          "microphoneMuted": {
+            "type": "boolean",
+            "description": "Selected in Home Assistant"
+          },
+          "speakerMuted": {
+            "type": "boolean",
+            "description": "Selected in Home Assistant"
+          },
+          "volume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Selected in Home Assistant"
           }
         }
       },
