@@ -1044,6 +1044,12 @@
     "Voice Assistant": "Assistant vocal",
     "Voice assistant disabled": "Assistant vocal désactivé",
     "Voice assistant enabled": "Assistant vocal activé",
+    "Select version": "Choisir une version",
+    "Installed": "Installée",
+    "Continue": "Continuer",
+    "Older versions don't know the settings of newer features. These settings are lost when installing them.": "Les anciennes versions ne connaissent pas les réglages des fonctions plus récentes. Ces réglages sont perdus lors de l'installation.",
+    "There are no versions to choose from in this update channel": "Ce canal de mise à jour ne propose aucune version au choix",
+    "Error loading the available versions": "Erreur lors du chargement des versions disponibles",
     "Waiting for Home Assistant": "En attente de Home Assistant",
     "Waiting for the wake word": "En attente du mot d'activation",
     "Wake words": "Mots d'activation"

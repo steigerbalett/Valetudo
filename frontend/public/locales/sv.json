@@ -1044,6 +1044,12 @@
     "Voice Assistant": "Röstassistent",
     "Voice assistant disabled": "Röstassistenten är avstängd",
     "Voice assistant enabled": "Röstassistenten är på",
+    "Select version": "Välj version",
+    "Installed": "Installerad",
+    "Continue": "Fortsätt",
+    "Older versions don't know the settings of newer features. These settings are lost when installing them.": "Äldre versioner känner inte till inställningarna för nyare funktioner. De inställningarna går förlorade vid installationen.",
+    "There are no versions to choose from in this update channel": "Den här uppdateringskanalen har inga versioner att välja mellan",
+    "Error loading the available versions": "Fel vid hämtning av tillgängliga versioner",
     "Waiting for Home Assistant": "Väntar på Home Assistant",
     "Waiting for the wake word": "Väntar på aktiveringsordet",
     "Wake words": "Aktiveringsord"
