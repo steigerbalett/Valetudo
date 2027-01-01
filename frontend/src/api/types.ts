@@ -377,6 +377,33 @@ export interface NTPClientConfiguration {
     timeout: number;
 }
 
+export interface VoiceAssistantStatus {
+    supported: boolean;
+    running: boolean;
+    connected?: boolean;
+    phase?: "idle" | "listening" | "processing" | "replying" | "announcing" | "ringing";
+    recording?: boolean;
+    suspended?: boolean;
+    microphoneMuted?: boolean;
+    microphoneLevel?: number;
+    activeWakeWords?: Array<string>;
+    lastWakeWord?: {
+        wakeWord: string;
+        timestamp: string;
+    };
+}
+
+export interface VoiceAssistantConfigurationUpdate {
+    enabled: boolean;
+    microphoneGain: number;
+    wakeSound: boolean;
+    listenWhileCleaning: boolean;
+}
+
+export interface VoiceAssistantConfiguration extends VoiceAssistantConfigurationUpdate {
+    encryptionKey: string;
+}
+
 export interface DuststreamingConfiguration {
     enabled: boolean;
 }

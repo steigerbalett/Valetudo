@@ -73,6 +73,17 @@
     "duststreaming": {
         "enabled": false
     },
+    "voiceAssistant": {
+        "enabled": false,
+        "encryptionKey": "",
+        "microphoneGain": 24,
+        "wakeSound": true,
+        "listenWhileCleaning": false,
+        "activeWakeWords": [],
+        "microphoneMuted": false,
+        "speakerMuted": false,
+        "volume": 0.7
+    },
     "valetudo": {
         "customizations": {
             "friendlyName": "",

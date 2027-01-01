@@ -1,0 +1,171 @@
+// The parts of the ESPHome native API that are required for a voice assistant.
+// See https://github.com/esphome/esphome/blob/dev/esphome/components/api/api.proto
+syntax = "proto2";
+
+message HelloRequest {
+  optional string client_info = 1;
+  optional uint32 api_version_major = 2;
+  optional uint32 api_version_minor = 3;
+}
+
+message HelloResponse {
+  optional uint32 api_version_major = 1;
+  optional uint32 api_version_minor = 2;
+  optional string server_info = 3;
+  optional string name = 4;
+}
+
+message AuthenticationResponse {
+  optional bool invalid_password = 1;
+}
+
+message Empty {
+}
+
+message DeviceInfoResponse {
+  optional string name = 2;
+  optional string mac_address = 3;
+  optional string esphome_version = 4;
+  optional string compilation_time = 5;
+  optional string model = 6;
+  optional string project_name = 8;
+  optional string project_version = 9;
+  optional uint32 webserver_port = 10;
+  optional string manufacturer = 12;
+  optional string friendly_name = 13;
+  optional uint32 voice_assistant_feature_flags = 17;
+  optional bool api_encryption_supported = 19;
+}
+
+message ListEntitiesSwitchResponse {
+  optional string object_id = 1;
+  optional fixed32 key = 2;
+  optional string name = 3;
+  optional string icon = 5;
+  optional uint32 entity_category = 8;
+}
+
+message SwitchStateResponse {
+  optional fixed32 key = 1;
+  optional bool state = 2;
+}
+
+message SwitchCommandRequest {
+  optional fixed32 key = 1;
+  optional bool state = 2;
+}
+
+message MediaPlayerSupportedFormat {
+  optional string format = 1;
+  optional uint32 sample_rate = 2;
+  optional uint32 num_channels = 3;
+  optional uint32 purpose = 4;
+  optional uint32 sample_bytes = 5;
+}
+
+message ListEntitiesMediaPlayerResponse {
+  optional string object_id = 1;
+  optional fixed32 key = 2;
+  optional string name = 3;
+  optional string icon = 5;
+  repeated MediaPlayerSupportedFormat supported_formats = 9;
+  optional uint32 feature_flags = 11;
+}
+
+message MediaPlayerStateResponse {
+  optional fixed32 key = 1;
+  optional uint32 state = 2;
+  optional float volume = 3;
+  optional bool muted = 4;
+}
+
+message MediaPlayerCommandRequest {
+  optional fixed32 key = 1;
+  optional bool has_command = 2;
+  optional uint32 command = 3;
+  optional bool has_volume = 4;
+  optional float volume = 5;
+  optional bool has_media_url = 6;
+  optional string media_url = 7;
+  optional bool has_announcement = 8;
+  optional bool announcement = 9;
+}
+
+message SubscribeVoiceAssistantRequest {
+  optional bool subscribe = 1;
+  optional uint32 flags = 2;
+}
+
+message VoiceAssistantRequest {
+  optional bool start = 1;
+  optional string conversation_id = 2;
+  optional uint32 flags = 3;
+  optional string wake_word_phrase = 5;
+}
+
+message VoiceAssistantResponse {
+  optional uint32 port = 1;
+  optional bool error = 2;
+}
+
+message VoiceAssistantEventData {
+  optional string name = 1;
+  optional string value = 2;
+}
+
+message VoiceAssistantEventResponse {
+  optional uint32 event_type = 1;
+  repeated VoiceAssistantEventData data = 2;
+}
+
+message VoiceAssistantAudio {
+  optional bytes data = 1;
+  optional bool end = 2;
+}
+
+message VoiceAssistantTimerEventResponse {
+  optional uint32 event_type = 1;
+  optional string timer_id = 2;
+  optional string name = 3;
+}
+
+message VoiceAssistantAnnounceRequest {
+  optional string media_id = 1;
+  optional string text = 2;
+  optional string preannounce_media_id = 3;
+  optional bool start_conversation = 4;
+}
+
+message VoiceAssistantAnnounceFinished {
+  optional bool success = 1;
+}
+
+message VoiceAssistantExternalWakeWord {
+  optional string id = 1;
+  optional string wake_word = 2;
+  repeated string trained_languages = 3;
+  optional string model_type = 4;
+  optional uint32 model_size = 5;
+  optional string model_hash = 6;
+  optional string url = 7;
+}
+
+message VoiceAssistantConfigurationRequest {
+  repeated VoiceAssistantExternalWakeWord external_wake_words = 1;
+}
+
+message VoiceAssistantWakeWord {
+  optional string id = 1;
+  optional string wake_word = 2;
+  repeated string trained_languages = 3;
+}
+
+message VoiceAssistantConfigurationResponse {
+  repeated VoiceAssistantWakeWord available_wake_words = 1;
+  repeated string active_wake_words = 2;
+  optional uint32 max_active_wake_words = 3;
+}
+
+message VoiceAssistantSetConfiguration {
+  repeated string active_wake_words = 1;
+}

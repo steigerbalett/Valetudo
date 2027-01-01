@@ -242,6 +242,12 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     },
     {
         kind: "MenuSubEntry",
+        route: "/options/connectivity/voiceassistant",
+        title: "Voice Assistant",
+        parentRoute: "/options/connectivity"
+    },
+    {
+        kind: "MenuSubEntry",
         route: "/options/connectivity/wifi",
         title: "Wi-Fi Connectivity",
         parentRoute: "/options/connectivity"

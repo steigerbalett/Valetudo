@@ -83,6 +83,9 @@ import {
     ValetudoWifiNetwork,
     VoicePackManagementCommand,
     VoicePackManagementStatus,
+    VoiceAssistantConfiguration,
+    VoiceAssistantConfigurationUpdate,
+    VoiceAssistantStatus,
     WifiConfiguration,
     WifiConfigurationProperties,
     WifiStatus,
@@ -649,6 +652,42 @@ export const sendNTPClientConfiguration = async (configuration: NTPClientConfigu
         .then(({status}) => {
             if (status !== 200) {
                 throw new Error("Could not update NTP client configuration");
+            }
+        });
+};
+
+export const fetchVoiceAssistantStatus = async (): Promise<VoiceAssistantStatus> => {
+    return valetudoAPI
+        .get<VoiceAssistantStatus>("/voiceassistant/status")
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const fetchVoiceAssistantConfiguration = async (): Promise<VoiceAssistantConfiguration> => {
+    return valetudoAPI
+        .get<VoiceAssistantConfiguration>("/voiceassistant/config")
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendVoiceAssistantConfiguration = async (configuration: VoiceAssistantConfigurationUpdate): Promise<void> => {
+    return valetudoAPI
+        .put("/voiceassistant/config", configuration)
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not update voice assistant configuration");
+            }
+        });
+};
+
+export const sendVoiceAssistantSpeakerTest = async (): Promise<void> => {
+    return valetudoAPI
+        .put("/voiceassistant/actions", {action: "test_speaker"})
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not test the speaker");
             }
         });
 };

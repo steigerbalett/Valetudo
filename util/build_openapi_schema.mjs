@@ -27,6 +27,7 @@ const options = {
             {name: "MQTT", description: "MQTT Controller API"},
             {name: "NetworkAdvertisement", description: "Network Advertisement Manager API"},
             {name: "NTP", description: "NTP Client API"},
+            {name: "VoiceAssistant", description: "Voice assistant API"},
             {name: "Timers", description: "Timers API"},
             {name: "Updater", description: "Update Valetudo using Valetudo"},
 

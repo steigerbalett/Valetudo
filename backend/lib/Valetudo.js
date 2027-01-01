@@ -20,6 +20,7 @@ const Updater = require("./updater/Updater");
 const ValetudoEventHandlerFactory = require("./valetudo_events/ValetudoEventHandlerFactory");
 const ValetudoHelper = require("./utils/ValetudoHelper");
 const ValetudoRobotFactory = require("./core/ValetudoRobotFactory");
+const VoiceAssistantManager = require("./voice/VoiceAssistantManager");
 
 class Valetudo {
     constructor() {
@@ -96,6 +97,13 @@ class Valetudo {
             valetudoHelper: this.valetudoHelper
         });
 
+        this.voiceAssistantManager = new VoiceAssistantManager({
+            config: this.config,
+            robot: this.robot,
+            valetudoHelper: this.valetudoHelper,
+            networkAdvertisementManager: this.networkAdvertisementManager
+        });
+
         this.scheduler = new Scheduler({
             config: this.config,
             robot: this.robot,
@@ -112,7 +120,8 @@ class Valetudo {
             updater: this.updater,
             scheduler: this.scheduler,
             valetudoEventStore: this.valetudoEventStore,
-            valetudoHelper: this.valetudoHelper
+            valetudoHelper: this.valetudoHelper,
+            voiceAssistantManager: this.voiceAssistantManager
         });
 
 
@@ -256,6 +265,7 @@ class Valetudo {
 
         clearInterval(this.gcInterval);
 
+        await this.voiceAssistantManager.shutdown();
         await this.networkConnectionStabilizer.shutdown();
         await this.networkAdvertisementManager.shutdown();
         await this.scheduler.shutdown();
