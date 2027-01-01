@@ -85,29 +85,27 @@ Auf der Seite des Geräts in Home Assistant gibt es dann:
 Damit spricht der Roboter Deutsch. Mit der Sprache der Weboberfläche hat das nichts zu tun.
 Die Firmware erreicht den Server des Herstellers meist nicht, deshalb stellt der PC die Datei mit [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge) bereit.
 
+**Welcher PC?** [Windows](#anleitung-für-windows) | [Linux](#anleitung-für-linux). Jede Anleitung ist für sich vollständig.
+
 > [!NOTE]
 > Der Ablauf ist bisher nur mit einem simulierten Roboter geprüft, noch nicht auf einem V50 bestätigt.
 
-Du brauchst einen PC mit Windows oder Debian im selben Netzwerk wie der Roboter. Der Roboter steht in der Station.
-`ROBOTER-IP` und `PC-IP` ersetzt du durch die echten Adressen, `v50_key` durch deinen SSH-Schlüssel.
+- Der PC ist im selben Netzwerk wie der Roboter, und der Roboter steht in der Station
+- `ROBOTER-IP` und `PC-IP` ersetzt du durch die echten Adressen, `v50_key` durch deinen SSH-Schlüssel
 
-### 1. Modell prüfen
+### Anleitung für Windows
 
-```
+Alle Befehle gehören in eine normale PowerShell, wenn nichts anderes dabeisteht.
+
+#### 1. Modell prüfen
+
+```powershell
 ssh -i v50_key root@ROBOTER-IP "grep model /data/config/miio/device.conf"
 ```
 
-| Ausgabe | Prüfsumme (MD5) des deutschen Pakets |
-| --- | --- |
-| `model=mova.vacuum.r2582h` | `7d66da402ed564234b3dae25a575835b` |
-| `model=mova.vacuum.r2525h` | `7094a1b8d913659d73d6482c540ad305` |
+Die Ausgabe muss `model=mova.vacuum.r2582h` sein. Sonst zuerst [Anderes Modell](#anderes-modell) lesen.
 
-Die folgenden Befehle gelten für `r2582h`. Bei einem anderen Modell stehen Adresse und Prüfsumme in
-`https://awsde0.fds.api.xiaomi.com/dreame-product/MODELL/voices/soundpackage.json` beim Eintrag `"id":"DE"`.
-
-### 2. Dateien laden
-
-**Windows (PowerShell)**
+#### 2. Dateien laden
 
 ```powershell
 mkdir C:\v50-sprache\www
@@ -117,7 +115,62 @@ curl.exe -fL -o www\v50-de.tar.gz https://oss.iot.dreame.life/dreame-product/res
 (Get-FileHash .\www\v50-de.tar.gz -Algorithm MD5).Hash.ToLower()
 ```
 
-**Debian**
+Der letzte Befehl muss `7d66da402ed564234b3dae25a575835b` ausgeben.
+
+#### 3. Firewall öffnen
+
+In einer PowerShell **als Administrator**:
+
+```powershell
+New-NetFirewallRule -DisplayName "V50 Sprachpaket" -Direction Inbound -Protocol TCP -LocalPort 1337 -RemoteAddress LocalSubnet -Action Allow
+```
+
+#### 4. Datei bereitstellen
+
+```powershell
+cd C:\v50-sprache
+.\valetudo-helper-httpbridge.exe -p 1337
+```
+
+Das Programm zeigt Adressen wie `http://192.168.1.50:1337/` an. Das ist deine `PC-IP`. Lass das Fenster offen.
+
+Öffne die Adresse zum Test auf dem Smartphone im selben WLAN. Dort muss `v50-de.tar.gz` aufgelistet sein.
+
+#### 5. In Valetudo installieren
+
+Öffne `http://ROBOTER-IP` und gehe zu **Roboteroptionen → Sonstiges → Systemoptionen → Sprachpakete**:
+
+| Feld | Wert |
+| --- | --- |
+| URL | `http://PC-IP:1337/v50-de.tar.gz` |
+| Sprachcode | `DE` |
+| Hash | `7d66da402ed564234b3dae25a575835b` |
+
+Klicke auf **Sprachpaket installieren** und lade die Seite nach kurzer Zeit neu. Mit **Roboter suchen** hörst du, ob der Roboter Deutsch spricht. Ein Neustart ist nicht nötig.
+
+#### 6. Aufräumen
+
+Beende das Programm mit Strg+C. Solange es läuft, kann jeder im Netzwerk Dateien auf den PC hochladen.
+
+Entferne dann in der PowerShell **als Administrator** die Firewallregel:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "V50 Sprachpaket"
+```
+
+### Anleitung für Linux
+
+Die Befehle sind für Debian und Ubuntu auf einem PC mit Intel- oder AMD-Prozessor.
+
+#### 1. Modell prüfen
+
+```bash
+ssh -i v50_key root@ROBOTER-IP "grep model /data/config/miio/device.conf"
+```
+
+Die Ausgabe muss `model=mova.vacuum.r2582h` sein. Sonst zuerst [Anderes Modell](#anderes-modell) lesen.
+
+#### 2. Dateien laden
 
 ```bash
 sudo apt install -y curl
@@ -129,34 +182,20 @@ curl -fL -o www/v50-de.tar.gz https://oss.iot.dreame.life/dreame-product/resourc
 md5sum www/v50-de.tar.gz
 ```
 
-Die Ausgabe des letzten Befehls muss mit der Prüfsumme aus der Tabelle übereinstimmen.
+Der letzte Befehl muss `7d66da402ed564234b3dae25a575835b` ausgeben.
 
-### 3. Datei bereitstellen
-
-**Windows:** Zuerst in einer PowerShell *als Administrator* die Firewall öffnen:
-
-```powershell
-New-NetFirewallRule -DisplayName "V50 Sprachpaket" -Direction Inbound -Protocol TCP -LocalPort 1337 -RemoteAddress LocalSubnet -Action Allow
-```
-
-Danach in der normalen PowerShell:
-
-```powershell
-cd C:\v50-sprache
-.\valetudo-helper-httpbridge.exe -p 1337
-```
-
-**Debian**
+#### 3. Datei bereitstellen
 
 ```bash
 cd ~/v50-sprache
 ./valetudo-helper-httpbridge-amd64 -p 1337
 ```
 
-Das Programm zeigt Adressen wie `http://192.168.1.50:1337/` an. Das ist deine `PC-IP`.
+Das Programm zeigt Adressen wie `http://192.168.1.50:1337/` an. Das ist deine `PC-IP`. Lass das Fenster offen.
+
 Öffne die Adresse zum Test auf dem Smartphone im selben WLAN. Dort muss `v50-de.tar.gz` aufgelistet sein.
 
-### 4. In Valetudo installieren
+#### 4. In Valetudo installieren
 
 Öffne `http://ROBOTER-IP` und gehe zu **Roboteroptionen → Sonstiges → Systemoptionen → Sprachpakete**:
 
@@ -166,24 +205,30 @@ Das Programm zeigt Adressen wie `http://192.168.1.50:1337/` an. Das ist deine `P
 | Sprachcode | `DE` |
 | Hash | `7d66da402ed564234b3dae25a575835b` |
 
-Klicke auf **Sprachpaket installieren**. Nach dem Herunterladen zeigt die Seite nach einem Neuladen die neue Sprache an.
-Mit **Roboter suchen** hörst du, ob der Roboter Deutsch spricht. Ein Neustart ist nicht nötig.
+Klicke auf **Sprachpaket installieren** und lade die Seite nach kurzer Zeit neu. Mit **Roboter suchen** hörst du, ob der Roboter Deutsch spricht. Ein Neustart ist nicht nötig.
 
-### 5. Aufräumen
+#### 5. Aufräumen
 
 Beende das Programm mit Strg+C. Solange es läuft, kann jeder im Netzwerk Dateien auf den PC hochladen.
-Unter Windows entfernst du als Administrator noch die Firewallregel:
 
-```powershell
-Remove-NetFirewallRule -DisplayName "V50 Sprachpaket"
-```
+### Anderes Modell
+
+Adresse und Prüfsumme hängen vom Modell ab, in den Anleitungen stehen sie für den `r2582h`.
+Bei einem anderen Modell ersetzt du die Adresse in Schritt 2 und die Prüfsumme in Schritt 2 und im Feld **Hash**.
+
+| Modell | Prüfsumme (MD5) des deutschen Pakets |
+| --- | --- |
+| `mova.vacuum.r2582h` | `7d66da402ed564234b3dae25a575835b` |
+| `mova.vacuum.r2525h` | `7094a1b8d913659d73d6482c540ad305` |
+
+Für alle anderen stehen sie in `https://awsde0.fds.api.xiaomi.com/dreame-product/MODELL/voices/soundpackage.json` beim Eintrag `"id":"DE"`.
 
 ### Falls etwas nicht klappt
 
 | Problem | Lösung |
 | --- | --- |
 | Port 1337 ist belegt | Mit `-p 8080` starten und den Port auch in Firewallregel und URL ändern |
-| Seite öffnet sich auf dem Smartphone nicht | Firewallregel und `PC-IP` prüfen, nicht das Gast-WLAN benutzen |
+| Seite öffnet sich auf dem Smartphone nicht | `PC-IP` und (unter Windows) die Firewallregel prüfen, nicht das Gast-WLAN benutzen |
 | `v50-de.tar.gz` wird nicht aufgelistet | Die Datei muss im Ordner `www` liegen und das Programm aus dem Ordner darüber gestartet werden |
 | „Sprachpaket konnte nicht installiert werden“ | URL im Browser öffnen und die Prüfsumme noch einmal vergleichen |
 | Der Roboter spricht weiter Englisch | Sprachcode `VA` statt `DE` verwenden |

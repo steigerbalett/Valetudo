@@ -85,29 +85,27 @@ The page of the device in Home Assistant then offers:
 This makes the robot speak German. It has nothing to do with the language of the web interface.
 The firmware usually can't reach the server of the vendor. Therefore, the PC provides the file using [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
 
+**Which PC?** [Windows](#guide-for-windows) | [Linux](#guide-for-linux). Each guide is complete on its own.
+
 > [!NOTE]
 > So far, this has only been checked with a simulated robot and is not yet confirmed on a V50.
 
-You need a PC running Windows or Debian in the same network as the robot. The robot is in its dock.
-Replace `ROBOT-IP` and `PC-IP` with the actual addresses and `v50_key` with your SSH key.
+- The PC is in the same network as the robot, and the robot is in its dock
+- Replace `ROBOT-IP` and `PC-IP` with the actual addresses and `v50_key` with your SSH key
 
-### 1. Check the model
+### Guide for Windows
 
-```
+All commands are for a regular PowerShell unless stated otherwise.
+
+#### 1. Check the model
+
+```powershell
 ssh -i v50_key root@ROBOT-IP "grep model /data/config/miio/device.conf"
 ```
 
-| Output | Checksum (MD5) of the German pack |
-| --- | --- |
-| `model=mova.vacuum.r2582h` | `7d66da402ed564234b3dae25a575835b` |
-| `model=mova.vacuum.r2525h` | `7094a1b8d913659d73d6482c540ad305` |
+The output has to be `model=mova.vacuum.r2582h`. Otherwise, read [Other models](#other-models) first.
 
-The following commands are for the `r2582h`. For other models and languages, address and checksum can be found in
-`https://awsde0.fds.api.xiaomi.com/dreame-product/MODEL/voices/soundpackage.json`. German is the entry with `"id":"DE"`.
-
-### 2. Download the files
-
-**Windows (PowerShell)**
+#### 2. Download the files
 
 ```powershell
 mkdir C:\v50-sprache\www
@@ -117,7 +115,62 @@ curl.exe -fL -o www\v50-de.tar.gz https://oss.iot.dreame.life/dreame-product/res
 (Get-FileHash .\www\v50-de.tar.gz -Algorithm MD5).Hash.ToLower()
 ```
 
-**Debian**
+The output of the last command has to be `7d66da402ed564234b3dae25a575835b`.
+
+#### 3. Open the firewall
+
+In a PowerShell running **as administrator**:
+
+```powershell
+New-NetFirewallRule -DisplayName "V50 Sprachpaket" -Direction Inbound -Protocol TCP -LocalPort 1337 -RemoteAddress LocalSubnet -Action Allow
+```
+
+#### 4. Provide the file
+
+```powershell
+cd C:\v50-sprache
+.\valetudo-helper-httpbridge.exe -p 1337
+```
+
+The program shows addresses such as `http://192.168.1.50:1337/`. This is your `PC-IP`. Leave the window open.
+
+To test it, open the address on a phone in the same Wi-Fi network. `v50-de.tar.gz` has to be listed there.
+
+#### 5. Install it in Valetudo
+
+Open `http://ROBOT-IP` and go to **Robot Options → Misc → System Options → Voice packs**:
+
+| Field | Value |
+| --- | --- |
+| URL | `http://PC-IP:1337/v50-de.tar.gz` |
+| Language code | `DE` |
+| Hash | `7d66da402ed564234b3dae25a575835b` |
+
+Click **Set voice pack** and reload the page after a short while. Use **Locate Robot** to hear if the robot speaks German. There's no need to reboot it.
+
+#### 6. Clean up
+
+Stop the program with Ctrl+C. While it is running, everyone in the network can upload files to the PC.
+
+Then remove the firewall rule in the PowerShell running **as administrator**:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "V50 Sprachpaket"
+```
+
+### Guide for Linux
+
+The commands are for Debian and Ubuntu on a PC with an Intel or AMD processor.
+
+#### 1. Check the model
+
+```bash
+ssh -i v50_key root@ROBOT-IP "grep model /data/config/miio/device.conf"
+```
+
+The output has to be `model=mova.vacuum.r2582h`. Otherwise, read [Other models](#other-models) first.
+
+#### 2. Download the files
 
 ```bash
 sudo apt install -y curl
@@ -129,34 +182,20 @@ curl -fL -o www/v50-de.tar.gz https://oss.iot.dreame.life/dreame-product/resourc
 md5sum www/v50-de.tar.gz
 ```
 
-The output of the last command has to match the checksum in the table.
+The output of the last command has to be `7d66da402ed564234b3dae25a575835b`.
 
-### 3. Provide the file
-
-**Windows:** First, open the firewall in a PowerShell running *as administrator*:
-
-```powershell
-New-NetFirewallRule -DisplayName "V50 Sprachpaket" -Direction Inbound -Protocol TCP -LocalPort 1337 -RemoteAddress LocalSubnet -Action Allow
-```
-
-Then in the regular PowerShell:
-
-```powershell
-cd C:\v50-sprache
-.\valetudo-helper-httpbridge.exe -p 1337
-```
-
-**Debian**
+#### 3. Provide the file
 
 ```bash
 cd ~/v50-sprache
 ./valetudo-helper-httpbridge-amd64 -p 1337
 ```
 
-The program shows addresses such as `http://192.168.1.50:1337/`. This is your `PC-IP`.
+The program shows addresses such as `http://192.168.1.50:1337/`. This is your `PC-IP`. Leave the window open.
+
 To test it, open the address on a phone in the same Wi-Fi network. `v50-de.tar.gz` has to be listed there.
 
-### 4. Install it in Valetudo
+#### 4. Install it in Valetudo
 
 Open `http://ROBOT-IP` and go to **Robot Options → Misc → System Options → Voice packs**:
 
@@ -166,24 +205,30 @@ Open `http://ROBOT-IP` and go to **Robot Options → Misc → System Options →
 | Language code | `DE` |
 | Hash | `7d66da402ed564234b3dae25a575835b` |
 
-Click **Set voice pack**. Once downloaded, the page shows the new language after reloading it.
-Use **Locate Robot** to hear if the robot speaks German. There's no need to reboot it.
+Click **Set voice pack** and reload the page after a short while. Use **Locate Robot** to hear if the robot speaks German. There's no need to reboot it.
 
-### 5. Clean up
+#### 5. Clean up
 
 Stop the program with Ctrl+C. While it is running, everyone in the network can upload files to the PC.
-On Windows, also remove the firewall rule as administrator:
 
-```powershell
-Remove-NetFirewallRule -DisplayName "V50 Sprachpaket"
-```
+### Other models
+
+Address and checksum depend on the model, and the guides use the ones for the `r2582h`.
+For other models, replace the address in step 2, and the checksum in step 2 and in the field **Hash**.
+
+| Model | Checksum (MD5) of the German pack |
+| --- | --- |
+| `mova.vacuum.r2582h` | `7d66da402ed564234b3dae25a575835b` |
+| `mova.vacuum.r2525h` | `7094a1b8d913659d73d6482c540ad305` |
+
+For all others and for other languages, they can be found in `https://awsde0.fds.api.xiaomi.com/dreame-product/MODEL/voices/soundpackage.json`. German is the entry with `"id":"DE"`.
 
 ### Troubleshooting
 
 | Problem | Solution |
 | --- | --- |
 | Port 1337 is in use | Start with `-p 8080` and also change the port in the firewall rule and the URL |
-| The page doesn't open on the phone | Check the firewall rule and `PC-IP`, don't use the guest Wi-Fi |
+| The page doesn't open on the phone | Check `PC-IP` and (on Windows) the firewall rule, don't use the guest Wi-Fi |
 | `v50-de.tar.gz` isn't listed | The file has to be in the folder `www` and the program has to be started from the folder above it |
 | "Error installing voice pack" | Open the URL in a browser and compare the checksum again |
 | The robot still speaks English | Use the language code `VA` instead of `DE` |
