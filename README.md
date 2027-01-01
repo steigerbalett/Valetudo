@@ -11,7 +11,7 @@
 
 ### Cleaning
 
-- **Detergent by floor material:** Select which of the two tanks is used for wood, tiles and all other floors, or that none is used. Rooms with different detergents are cleaned one after another in multiple runs
+- **Detergent by floor material:** Select which of the two tanks is used for wood, tiles and all other floors, or that none is used. Rooms with different detergents are cleaned one after another in multiple runs. The firmware always uses a fixed dose, which can't be changed
 - **Both detergent tanks in the dock view:** shows which tank is currently switched on
 - **Room settings:** mode, fan speed, water grade and iterations for each room
 - **Vacuum, then mop:** also for individual rooms
@@ -46,6 +46,8 @@
 - **Translated user interface** in German, French, Italian and Swedish. More languages are simple JSON files, see [util/i18n](util/i18n/README.md)
 - **Tidier menu:** The groups "Misc" and "Links" can be collapsed, which is remembered by the browser
 - **Own update channel** "MOVA 50 DE SBMOD", can be switched to "Main (Original)". With **Select version**, the updater also loads an older release of this fork
+- **Custom update address:** the channel "Custom address" loads the releases of any other fork on GitHub or the files in a directory on your own webserver, see [FORK.md](FORK.md) (German)
+- **Check before installing:** An update can only be installed if its checksum is correct, the file is Valetudo for the right processor and it supports this robot. This doesn't protect from malicious software, so only use sources you trust
 - **Automatic releases** and a daily check for new Valetudo versions
 
 Branches, versions and automation are described in [FORK.md](FORK.md) (German).

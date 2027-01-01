@@ -79,3 +79,19 @@ Unter Optionen → Valetudo-Optionen → Update-Kanal:
   zur Auswahl stehen die letzten 30 Releases
 - **Main (Original)**: das unveränderte Valetudo. Nach der Auswahl unter „Updater“ nach Updates suchen und installieren.
   Die Konfiguration bleibt gültig, die zusätzlichen Funktionen fehlen dann. Zurück geht es nur von Hand, da das Original diesen Fork nicht kennt
+- **Eigene Adresse**: die Releases eines anderen Forks. Die Adresse steht darunter im Feld „Update-Adresse“, möglich sind:
+  - ein Repository auf GitHub, zum Beispiel `besitzer/Valetudo` oder `https://github.com/besitzer/Valetudo`. Vorabversionen gibt es nur über „Version auswählen“
+  - die URL eines Ordners, in dem `valetudo_release_manifest.json` und die Programmdateien wie `valetudo-aarch64` liegen.
+    Die Manifestdatei erzeugt `npm run build_release_manifest`. Unverschlüsselt (`http://`) geht das nur im lokalen Netzwerk
+
+Nach dem Wechsel zu einem anderen Fork gilt dessen Updater. Kennt er keine eigene Adresse, geht es nur von Hand zurück.
+
+### Prüfung vor dem Installieren
+
+In allen Kanälen wird die heruntergeladene Datei geprüft und bei einem Fehler gelöscht, bevor sie sich installieren lässt:
+
+1. Die SHA256-Prüfsumme stimmt mit der aus dem Release überein
+2. Die Datei ist ein Programm für den Prozessor des Roboters
+3. Sie ist Valetudo und enthält die Unterstützung für diesen Roboter
+
+Die Datei wird dabei nicht ausgeführt. Ob ihr Inhalt vertrauenswürdig ist, kann die Prüfung nicht feststellen.
