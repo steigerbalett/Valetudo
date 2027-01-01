@@ -65,7 +65,9 @@ import {
     Timer,
     TimerInformation,
     TimerProperties,
+    UpdaterCommand,
     UpdaterConfiguration,
+    UpdaterRelease,
     UpdaterState,
     ValetudoCustomizations,
     ValetudoDataPoint,
@@ -1004,15 +1006,16 @@ export const fetchUpdaterState = async (): Promise<UpdaterState> => {
         });
 };
 
-export const sendUpdaterCommand = async (
-    command: "check" | "download" | "apply"
-): Promise<void> => {
-    await valetudoAPI.put(
-        "/updater",
-        {
-            "action": command
-        }
-    );
+export const fetchUpdaterReleases = async (): Promise<Array<UpdaterRelease>> => {
+    return valetudoAPI
+        .get<Array<UpdaterRelease>>("/updater/releases")
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendUpdaterCommand = async (command: UpdaterCommand): Promise<void> => {
+    await valetudoAPI.put("/updater", command);
 };
 
 export const fetchCurrentStatistics = async (): Promise<Array<ValetudoDataPoint>> => {

@@ -77,14 +77,16 @@ class Updater {
      * Updates are reported via the updaters state
      *
      * @param {boolean} force
+     * @param {string} [version] A specific one instead of the next one
      * @return {void}
      */
-    triggerCheck(force) {
+    triggerCheck(force, version) {
         if (
             !(
                 this.state instanceof States.ValetudoUpdaterIdleState ||
                 this.state instanceof States.ValetudoUpdaterErrorState ||
-                this.state instanceof States.ValetudoUpdaterNoUpdateRequiredState
+                this.state instanceof States.ValetudoUpdaterNoUpdateRequiredState ||
+                (this.state instanceof States.ValetudoUpdaterApprovalPendingState && version !== undefined)
             )
         ) {
             throw new Error("Updates can only be started when the updaters state is idle or error");
@@ -99,7 +101,8 @@ class Updater {
             spaceRequired: Updater.SPACE_REQUIREMENTS,
             robot: this.robot,
             updateProvider: this.updateProvider,
-            force: force
+            force: force,
+            version: version
         });
 
         step.execute().then((state) => {

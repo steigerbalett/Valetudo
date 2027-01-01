@@ -11,9 +11,19 @@ const VERSION_REGEX = /^(\d+)\.(\d+)\.(\d+)-DESB(\d+)$/;
  */
 class GithubForkValetudoUpdateProvider extends GithubValetudoUpdateProvider {
     /**
+     * There's a release for every push, but each of them contains everything there is.
+     * Hence, there's no need to go through all of them one by one and only the newest one is returned.
+     *
      * @return {Promise<Array<import("./ValetudoRelease")>>}
      */
     async fetchReleases() {
+        return (await this.fetchSelectableReleases()).slice(0, 1);
+    }
+
+    /**
+     * @return {Promise<Array<import("./ValetudoRelease")>>}
+     */
+    async fetchSelectableReleases() {
         const rawReleasesResponse = await get(this.getReleasesUrl());
 
         if (!Array.isArray(rawReleasesResponse?.data)) {
@@ -33,9 +43,6 @@ class GithubForkValetudoUpdateProvider extends GithubValetudoUpdateProvider {
     }
 
     /**
-     * There's a release for every push, but each of them contains everything there is.
-     * Hence, there's no need to go through all of them one by one and only the newest one is returned.
-     *
      * @param {object} data
      * @return {Array<import("./ValetudoRelease")>}
      */
@@ -44,7 +51,7 @@ class GithubForkValetudoUpdateProvider extends GithubValetudoUpdateProvider {
             return VERSION_REGEX.test(release.version);
         }).sort((a, b) => {
             return GithubForkValetudoUpdateProvider.COMPARE_VERSIONS(b.version, a.version);
-        }).slice(0, 1);
+        });
     }
 
     /**

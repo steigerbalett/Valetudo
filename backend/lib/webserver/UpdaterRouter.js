@@ -30,7 +30,7 @@ class UpdaterRouter {
             try {
                 switch (req.body.action) {
                     case "check":
-                        this.updater.triggerCheck(req.body.force === true);
+                        this.updater.triggerCheck(req.body.force === true, req.body.version);
                         break;
                     case "download":
                         this.updater.triggerDownload();
@@ -47,6 +47,22 @@ class UpdaterRouter {
             } catch (e) {
                 Logger.warn("Error while executing action \"" + req.body.action + "\" for Updater", e);
                 res.status(400).json(e.message);
+            }
+        });
+
+        this.router.get("/releases", async (req, res) => {
+            try {
+                const releases = await this.updater.updateProvider.fetchSelectableReleases();
+
+                res.json(releases.map(release => {
+                    return {
+                        version: release.version,
+                        releaseTimestamp: release.releaseTimestamp
+                    };
+                }));
+            } catch (e) {
+                Logger.warn("Error while fetching the selectable releases", e);
+                res.status(500).json(e.message);
             }
         });
 

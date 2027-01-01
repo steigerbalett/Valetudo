@@ -64,6 +64,10 @@
                 },
                 "force": {
                   "type": "boolean"
+                },
+                "version": {
+                  "type": "string",
+                  "description": "For the action check: Use this release instead of the next one"
                 }
               }
             }
@@ -76,6 +80,39 @@
         },
         "400": {
           "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
+  "/api/v2/updater/releases": {
+    "get": {
+      "tags": [
+        "Updater"
+      ],
+      "summary": "Get the releases that can be selected manually",
+      "description": "This is empty if the update provider doesn't support that.",
+      "responses": {
+        "200": {
+          "description": "Ok. The most recent one is the first one.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "releaseTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

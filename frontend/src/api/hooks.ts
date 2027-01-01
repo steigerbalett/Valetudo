@@ -43,6 +43,7 @@ import {
     fetchTimerProperties,
     fetchTotalStatistics,
     fetchTotalStatisticsProperties,
+    fetchUpdaterReleases,
     fetchUpdaterState,
     fetchValetudoEvents,
     fetchValetudoVersionInformation,
@@ -247,6 +248,7 @@ enum QueryKey {
     CombinedVirtualRestrictionsProperties = "combined_virtual_restrictions_properties",
     UpdaterConfiguration = "updater_configuration",
     UpdaterState = "updater_state",
+    UpdaterReleases = "updater_releases",
     CurrentStatistics = "current_statistics",
     CurrentStatisticsProperties = "current_statistics_properties",
     TotalStatistics = "total_statistics",
@@ -1401,6 +1403,17 @@ export const useUpdaterStateQuery = () => {
 
         staleTime: 5_000,
         refetchInterval: 5_000
+    });
+};
+
+export const useUpdaterReleasesQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.UpdaterReleases],
+        queryFn: fetchUpdaterReleases,
+
+        // The API of GitHub only allows a few requests per hour
+        staleTime: 30_000,
+        gcTime: 30_000
     });
 };
 
