@@ -692,6 +692,16 @@ export const sendVoiceAssistantSpeakerTest = async (): Promise<void> => {
         });
 };
 
+export const sendVoiceAssistantForgetEncryptionKey = async (): Promise<void> => {
+    return valetudoAPI
+        .put("/voiceassistant/actions", {action: "forget_encryption_key"})
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not forget the encryption key");
+            }
+        });
+};
+
 export const fetchTimerInformation = async (): Promise<TimerInformation> => {
     return valetudoAPI.get<TimerInformation>("/timers").then(({ data }) => {
         return data;

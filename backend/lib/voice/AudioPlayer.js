@@ -1,8 +1,6 @@
 const axios = require("axios").default;
 const childProcess = require("child_process");
 const EventEmitter = require("events").EventEmitter;
-const http = require("http");
-const https = require("https");
 const WavParser = require("./WavParser");
 
 const SAMPLE_RATE = 48000;
@@ -29,6 +27,7 @@ class AudioPlayer extends EventEmitter {
      * @param {object} options
      * @param {number} options.volume 0-1
      * @param {boolean} options.muted
+     * @param {{httpAgent: import("http").Agent, httpsAgent: import("https").Agent}} [options.httpAgents]
      * @param {(level: string, message: string) => void} options.log
      */
     constructor(options) {
@@ -36,6 +35,7 @@ class AudioPlayer extends EventEmitter {
 
         this.volume = options.volume;
         this.muted = options.muted;
+        this.httpAgents = options.httpAgents;
         this.log = options.log;
 
         /** @type {AbortController|undefined} */
@@ -105,9 +105,7 @@ class AudioPlayer extends EventEmitter {
             timeout: DOWNLOAD_TIMEOUT,
             maxRedirects: 5,
             proxy: false,
-            // No connection should be kept after the playback
-            httpAgent: new http.Agent({keepAlive: false}),
-            httpsAgent: new https.Agent({keepAlive: false})
+            ...this.httpAgents
         });
         const iterator = response.data[Symbol.asyncIterator]();
 

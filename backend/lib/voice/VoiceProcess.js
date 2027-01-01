@@ -6,6 +6,7 @@ const AudioPlayer = require("./AudioPlayer");
 const AudioRecorder = require("./AudioRecorder");
 const ESPHomeServer = require("./ESPHomeServer");
 const fs = require("fs");
+const HttpAgents = require("./HttpAgents");
 const VoiceAssistant = require("./VoiceAssistant");
 const WakeWordStore = require("./WakeWordStore");
 
@@ -74,11 +75,17 @@ async function start(options) {
         encryptionKey: options.encryptionKey,
         deviceInfo: {
             ...options.deviceInfo,
-            voice_assistant_feature_flags: VoiceAssistant.FEATURE_FLAGS,
-            api_encryption_supported: true
+            voice_assistant_feature_flags: VoiceAssistant.FEATURE_FLAGS
         },
         entities: VoiceAssistant.GET_ENTITIES(),
         log: log
+    });
+    server.on("keyChanged", (key) => {
+        sendToParent({type: "encryptionKey", encryptionKey: key});
+    });
+
+    const httpAgents = HttpAgents.create(() => {
+        return server.getVoiceClientAddress();
     });
 
     assistant = new VoiceAssistant({
@@ -87,9 +94,10 @@ async function start(options) {
         player: new AudioPlayer({
             volume: options.settings.volume,
             muted: options.settings.speakerMuted,
+            httpAgents: httpAgents,
             log: log
         }),
-        wakeWordStore: new WakeWordStore({log: log}),
+        wakeWordStore: new WakeWordStore({httpAgents: httpAgents, log: log}),
         settings: options.settings,
         suspended: options.suspended,
         onSettingsChanged: (settings) => {

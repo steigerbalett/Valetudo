@@ -1,12 +1,15 @@
 const assert = require("node:assert");
+const axios = require("axios").default;
 const crypto = require("node:crypto");
 const EventEmitter = require("node:events").EventEmitter;
 const fs = require("node:fs");
+const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 
 const ESPHomeServer = require("../../../lib/voice/ESPHomeServer");
+const HttpAgents = require("../../../lib/voice/HttpAgents");
 const MicroFrontend = require("../../../lib/voice/MicroFrontend");
 const NoiseCipher = require("../../../lib/voice/NoiseCipher");
 const Protobufs = require("../../../lib/voice/generated/esphome_protobufs");
@@ -81,6 +84,34 @@ describe("Wake words", () => {
         assert.deepStrictEqual(store.getAvailable().map(wakeWord => {
             return wakeWord.wakeWord;
         }), ["Okay Nabu", "Hey Jarvis", "Hey Mycroft", "Alexa", "Custom"]);
+    });
+});
+
+describe("HttpAgents", () => {
+    it("Should find Home Assistant even if its name is unknown", async () => {
+        const server = http.createServer((req, res) => {
+            res.end(req.headers.host);
+        });
+        await new Promise(resolve => {
+            server.listen(0, "127.0.0.1", () => {
+                resolve();
+            });
+        });
+        const get = (address) => {
+            return axios.get(`http://homeassistant.invalid:${server.address()["port"]}`, {
+                proxy: false,
+                ...HttpAgents.create(() => {
+                    return address;
+                })
+            });
+        };
+
+        try {
+            assert.match((await get("127.0.0.1")).data, /^homeassistant\.invalid:/);
+            await assert.rejects(get(undefined));
+        } finally {
+            server.close();
+        }
     });
 });
 
@@ -197,10 +228,10 @@ class Client {
 
 describe("ESPHomeServer", () => {
     /**
-     * @param {(port: number, key: Buffer) => Promise<void>} run
+     * @param {(port: number, key: Buffer, server: ESPHomeServer) => Promise<void>} run
+     * @param {string} [key]
      */
-    async function withServer(run) {
-        const key = ESPHomeServer.GENERATE_ENCRYPTION_KEY();
+    async function withServer(run, key = crypto.randomBytes(32).toString("base64")) {
         const server = new ESPHomeServer({
             port: 0,
             encryptionKey: key,
@@ -211,7 +242,7 @@ describe("ESPHomeServer", () => {
 
         await server.start();
         try {
-            await run(server.server.address()["port"], Buffer.from(key, "base64"));
+            await run(server.server.address()["port"], Buffer.from(key, "base64"), server);
         } finally {
             await server.stop();
         }
@@ -247,6 +278,66 @@ describe("ESPHomeServer", () => {
 
             assert.match((await client.readFrame()).toString(), /Encryption is required/);
         });
+    });
+
+    it("Should let the first client set the key", async () => {
+        const newKey = crypto.randomBytes(32);
+        const keyMessage = Buffer.concat([Buffer.from([0x0a, 44]), Buffer.from(newKey.toString("base64"))]);
+
+        await withServer(async (port, _, server) => {
+            const keys = [];
+            server.on("keyChanged", key => {
+                keys.push(key);
+            });
+
+            const client = new Client(port, Buffer.alloc(32));
+            await client.connect();
+            client.send(9);
+            const deviceInfo = Protobufs.decodeDeviceInfoResponse((await client.receive()).content);
+            assert.deepStrictEqual([deviceInfo.api_encryption_supported, deviceInfo.api_encryption_provisionable], [true, true]);
+
+            client.send(124, Buffer.from([0x0a, 2, 0x41, 0x41]));
+            assert.strictEqual(Protobufs.decodeNoiseEncryptionSetKeyResponse((await client.receive()).content).success, false);
+            client.send(124, keyMessage);
+            assert.strictEqual(Protobufs.decodeNoiseEncryptionSetKeyResponse((await client.receive()).content).success, true);
+            // The second one is too late
+            client.send(124, keyMessage);
+            assert.strictEqual(Protobufs.decodeNoiseEncryptionSetKeyResponse((await client.receive()).content).success, false);
+            assert.deepStrictEqual(keys, [newKey.toString("base64")]);
+
+            await assert.rejects(new Client(port, Buffer.alloc(32)).connect(), /Handshake MAC failure/);
+
+            const nextClient = new Client(port, newKey);
+            await nextClient.connect();
+            nextClient.send(124);
+            assert.strictEqual(Protobufs.decodeNoiseEncryptionSetKeyResponse((await nextClient.receive()).content).success, true);
+            assert.deepStrictEqual(keys, [newKey.toString("base64"), ""]);
+        }, "");
+    });
+
+    it("Should only tell clients without encryption about the device", async () => {
+        await withServer(async (port, _, server) => {
+            const messages = [];
+            server.on("message", name => {
+                messages.push(name);
+            });
+
+            const client = new Client(port);
+            const received = new Promise(resolve => {
+                client.socket.once("data", resolve);
+            });
+            // Subscribe to the voice assistant, switch on and device info, with the last one arriving in parts
+            client.socket.write(Buffer.from([0, 2, 89, 0x08, 1, 0, 7, 33, 0x0d, 2, 0, 0, 0, 0x10, 1, 0]));
+            setTimeout(() => {
+                client.socket.write(Buffer.from([0, 9]));
+            }, 20);
+
+            const response = await received;
+            assert.deepStrictEqual([response[0], response[2]], [0, 10]);
+            assert.strictEqual(Protobufs.decodeDeviceInfoResponse(response.subarray(3)).name, "valetudo-test");
+            assert.strictEqual(server.hasVoiceClient(), false);
+            assert.deepStrictEqual(messages, []);
+        }, "");
     });
 });
 

@@ -84,6 +84,7 @@ import {
     sendValetudoLogLevel,
     sendVoicePackManagementCommand,
     sendVoiceAssistantConfiguration,
+    sendVoiceAssistantForgetEncryptionKey,
     sendVoiceAssistantSpeakerTest,
     sendWifiConfiguration,
     subscribeToLogMessages,
@@ -974,12 +975,13 @@ export const useVoiceAssistantStatusQuery = (refetchInterval?: number) => {
     });
 };
 
-export const useVoiceAssistantConfigurationQuery = () => {
+export const useVoiceAssistantConfigurationQuery = (refetchInterval?: number) => {
     return useQuery({
         queryKey: [QueryKey.VoiceAssistantConfiguration],
         queryFn: fetchVoiceAssistantConfiguration,
 
         staleTime: Infinity,
+        refetchInterval: refetchInterval
     });
 };
 
@@ -995,6 +997,22 @@ export const useVoiceAssistantConfigurationMutation = () => {
             });
         },
         onError: useOnSettingsChangeError("Voice Assistant")
+    });
+};
+
+export const useVoiceAssistantForgetEncryptionKeyMutation = () => {
+    const queryClient = useQueryClient();
+    const onError = useOnCommandError("Voice Assistant");
+
+    return useMutation({
+        mutationFn: () => {
+            return sendVoiceAssistantForgetEncryptionKey().then(fetchVoiceAssistantConfiguration).then((configuration) => {
+                queryClient.setQueryData<VoiceAssistantConfiguration>([QueryKey.VoiceAssistantConfiguration], configuration, {
+                    updatedAt: Date.now(),
+                });
+            });
+        },
+        onError: onError
     });
 };
 

@@ -48,6 +48,10 @@ class VoiceAssistantRouter {
                 this.voiceAssistantManager.testSpeaker();
 
                 res.sendStatus(200);
+            } else if (req.body.action === "forget_encryption_key") {
+                this.voiceAssistantManager.forgetEncryptionKey();
+
+                res.sendStatus(200);
             } else {
                 res.sendStatus(400);
             }

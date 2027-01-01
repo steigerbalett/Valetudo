@@ -6,6 +6,8 @@ const MAX_OUTSTANDING_BYTES = 1024 * 1024;
 const HANDSHAKE_TIMEOUT = 15 * 1000;
 const IDLE_TIMEOUT = 150 * 1000;
 const FRAME_INDICATOR = 0x01;
+const PLAINTEXT_FRAME_INDICATOR = 0x00;
+const MAX_PLAINTEXT_MESSAGE_SIZE = 65535;
 
 /**
  * Messages without any contents are sent without a protobuf type
@@ -42,11 +44,29 @@ const MESSAGES = Object.freeze({
     VoiceAssistantAnnounceFinished: [120, "VoiceAssistantAnnounceFinished"],
     VoiceAssistantConfigurationRequest: [121, "VoiceAssistantConfigurationRequest"],
     VoiceAssistantConfigurationResponse: [122, "VoiceAssistantConfigurationResponse"],
-    VoiceAssistantSetConfiguration: [123, "VoiceAssistantSetConfiguration"]
+    VoiceAssistantSetConfiguration: [123, "VoiceAssistantSetConfiguration"],
+    NoiseEncryptionSetKeyRequest: [124, "NoiseEncryptionSetKeyRequest"],
+    NoiseEncryptionSetKeyResponse: [125, "NoiseEncryptionSetKeyResponse"]
 });
 const MESSAGE_NAMES = new Map(Object.entries(MESSAGES).map(([name, [id]]) => {
     return [id, name];
 }));
+
+/**
+ * @param {number} value
+ * @returns {Array<number>}
+ */
+function encodeVarint(value) {
+    const output = [];
+
+    while (value > 0x7f) {
+        output.push((value & 0x7f) | 0x80);
+        value >>>= 7;
+    }
+    output.push(value);
+
+    return output;
+}
 
 /**
  * A single client of the ESPHomeServer. Handles the encryption as well as the encoding of all messages
@@ -57,7 +77,7 @@ class ESPHomeConnection extends EventEmitter {
     /**
      * @param {object} options
      * @param {import("net").Socket} options.socket
-     * @param {Buffer} options.key
+     * @param {Buffer} [options.key] Without one, the client is expected to set it
      * @param {string} options.name
      * @param {string} options.macAddress
      * @param {(level: string, message: string) => void} options.log
@@ -78,6 +98,7 @@ class ESPHomeConnection extends EventEmitter {
         this.clientHello = undefined;
         /** @type {NoiseSession|undefined} */
         this.session = undefined;
+        this.isPlaintext = false;
 
         this.socket.setNoDelay(true);
         this.socket.setTimeout(HANDSHAKE_TIMEOUT);
@@ -110,7 +131,15 @@ class ESPHomeConnection extends EventEmitter {
         this.buffer = this.buffer.length > 0 ? Buffer.concat([this.buffer, data]) : data;
 
         while (this.buffer.length > 0 && !this.socket.destroyed) {
-            if (this.buffer[0] !== FRAME_INDICATOR) {
+            if (this.buffer[0] === PLAINTEXT_FRAME_INDICATOR && this.key === undefined && this.clientHello === undefined) {
+                if (!this.handlePlaintextFrame()) {
+                    return;
+                }
+
+                continue;
+            }
+
+            if (this.buffer[0] !== FRAME_INDICATOR || this.isPlaintext) {
                 // The client doesn't know yet that it has to use encryption. This tells it
                 this.writeFrame(Buffer.concat([Buffer.from([0x01]), Buffer.from("Encryption is required")]));
                 this.socket.end();
@@ -136,6 +165,57 @@ class ESPHomeConnection extends EventEmitter {
     }
 
     /**
+     * Only used as long as there is no key
+     *
+     * @private
+     * @returns {boolean} false if there is more data required
+     */
+    handlePlaintextFrame() {
+        const header = [];
+        let position = 1;
+
+        while (header.length < 2) {
+            let value = 0;
+            let byte;
+            let shift = 0;
+
+            do {
+                if (position >= this.buffer.length) {
+                    return false;
+                }
+                if (shift > 21) {
+                    throw new Error("Invalid message");
+                }
+
+                byte = this.buffer[position++];
+                value |= (byte & 0x7f) << shift;
+                shift += 7;
+            } while (byte & 0x80);
+
+            header.push(value);
+        }
+
+        const [length, type] = header;
+        if (length > MAX_PLAINTEXT_MESSAGE_SIZE) {
+            throw new Error("Message is too long");
+        }
+        if (this.buffer.length < position + length) {
+            return false;
+        }
+
+        const content = this.buffer.subarray(position, position + length);
+        this.buffer = this.buffer.subarray(position + length);
+
+        if (!this.isPlaintext) {
+            this.isPlaintext = true;
+            this.socket.setTimeout(IDLE_TIMEOUT);
+        }
+        this.handleMessage(type, content);
+
+        return true;
+    }
+
+    /**
      * @private
      * @param {Buffer} frame
      */
@@ -152,7 +232,8 @@ class ESPHomeConnection extends EventEmitter {
             helloLength.writeUInt16BE(this.clientHello.length);
 
             const session = new NoiseSession({
-                key: this.key,
+                // This is what ESPHome uses for setting the key. It protects against someone who is just listening
+                key: this.key ?? Buffer.alloc(NoiseSession.KEY_LENGTH),
                 prologue: Buffer.concat([Buffer.from("NoiseAPIInit"), helloLength, this.clientHello])
             });
             let response;
@@ -184,8 +265,15 @@ class ESPHomeConnection extends EventEmitter {
             throw new Error("Message is too short");
         }
 
-        const type = message.readUInt16BE(0);
-        const length = message.readUInt16BE(2);
+        this.handleMessage(message.readUInt16BE(0), message.subarray(4, 4 + message.readUInt16BE(2)));
+    }
+
+    /**
+     * @private
+     * @param {number} type
+     * @param {Buffer} encodedContent
+     */
+    handleMessage(type, encodedContent) {
         const name = MESSAGE_NAMES.get(type);
 
         if (name === undefined) {
@@ -195,7 +283,7 @@ class ESPHomeConnection extends EventEmitter {
         }
 
         const protobufName = MESSAGES[name][1];
-        const content = protobufName ? Protobufs[`decode${protobufName}`](message.subarray(4, 4 + length)) : {};
+        const content = protobufName ? Protobufs[`decode${protobufName}`](encodedContent) : {};
 
         this.emit("message", name, content);
     }
@@ -206,7 +294,7 @@ class ESPHomeConnection extends EventEmitter {
      * @param {object} [content]
      */
     send(name, content) {
-        if (this.session === undefined || this.socket.destroyed || this.socket.writableEnded) {
+        if ((this.session === undefined && !this.isPlaintext) || this.socket.destroyed || this.socket.writableEnded) {
             return;
         }
 
@@ -219,6 +307,16 @@ class ESPHomeConnection extends EventEmitter {
 
         const [type, protobufName] = MESSAGES[name];
         const payload = protobufName ? Protobufs[`encode${protobufName}`](content ?? {}) : Buffer.alloc(0);
+
+        if (this.isPlaintext) {
+            this.socket.write(Buffer.concat([
+                Buffer.from([PLAINTEXT_FRAME_INDICATOR, ...encodeVarint(payload.length), ...encodeVarint(type)]),
+                payload
+            ]));
+
+            return;
+        }
+
         const header = Buffer.alloc(4);
 
         header.writeUInt16BE(type, 0);
