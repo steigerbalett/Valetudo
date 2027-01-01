@@ -75,6 +75,7 @@ Nach der Übernahme einer neuen Valetudo-Version entstehen zunächst nur Entwür
 
 Unter Optionen → Valetudo-Optionen → Update-Kanal:
 
-- **MOVA 50 DE SBMOD** (Standard): das neueste veröffentlichte Release dieses Forks
+- **MOVA 50 DE SBMOD** (Standard): das neueste veröffentlichte Release dieses Forks. Über „Version auswählen“ im Updater geht auch ein älteres,
+  zur Auswahl stehen die letzten 30 Releases
 - **Main (Original)**: das unveränderte Valetudo. Nach der Auswahl unter „Updater“ nach Updates suchen und installieren.
   Die Konfiguration bleibt gültig, die zusätzlichen Funktionen fehlen dann. Zurück geht es nur von Hand, da das Original diesen Fork nicht kennt

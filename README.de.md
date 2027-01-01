@@ -45,7 +45,7 @@
 
 - **Übersetzte Oberfläche** in Deutsch, Französisch, Italienisch und Schwedisch. Weitere Sprachen sind einfache JSON-Dateien, siehe [util/i18n](util/i18n/README.md)
 - **Menü aufgeräumt:** Die Bereiche „Sonstiges“ und „Links“ lassen sich einklappen. Der Browser merkt sich das
-- **Eigener Update-Kanal** „MOVA 50 DE SBMOD“, umschaltbar auf „Main (Original)“
+- **Eigener Update-Kanal** „MOVA 50 DE SBMOD“, umschaltbar auf „Main (Original)“. Mit **Version auswählen** lädt der Updater auch ein älteres Release dieses Forks
 - **Automatische Releases** und täglicher Abgleich mit neuen Valetudo-Versionen
 
 Branches, Versionen und Automatik sind in [FORK.md](FORK.md) beschrieben.
