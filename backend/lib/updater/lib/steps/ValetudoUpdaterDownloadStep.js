@@ -3,6 +3,7 @@ const fs = require("fs");
 const Logger = require("../../../Logger");
 const PipelineThroughputTracker = require("../../../utils/PipelineThroughputTracker");
 const States = require("../../../entities/core/updater");
+const ValetudoBinaryCheck = require("../ValetudoBinaryCheck");
 const ValetudoUpdaterError = require("../ValetudoUpdaterError");
 const ValetudoUpdaterStep = require("./ValetudoUpdaterStep");
 const {get} = require("../UpdaterUtils");
@@ -16,6 +17,7 @@ class ValetudoUpdaterDownloadStep extends ValetudoUpdaterStep {
      * @param {string} options.expectedHash
      * @param {string} options.version
      * @param {Date}   options.releaseTimestamp
+     * @param {string} options.implementation Name of the robot implementation that is currently in use
      *
      */
     constructor(options) {
@@ -26,6 +28,7 @@ class ValetudoUpdaterDownloadStep extends ValetudoUpdaterStep {
         this.expectedHash = options.expectedHash;
         this.version = options.version;
         this.releaseTimestamp = options.releaseTimestamp;
+        this.implementation = options.implementation;
 
         /** @type {(number) => void} **/
         this.onProgressUpdate = () => {};
@@ -145,14 +148,45 @@ class ValetudoUpdaterDownloadStep extends ValetudoUpdaterStep {
                 ValetudoUpdaterError.ERROR_TYPE.INVALID_CHECKSUM,
                 `Expected Checksum: ${this.expectedHash}. Actual: ${checksum}`
             );
-        } else {
-            return new States.ValetudoUpdaterApplyPendingState({
-                version: this.version,
-                releaseTimestamp: this.releaseTimestamp,
-                downloadPath: this.downloadPath,
-                downloadPathFd: fd
-            });
         }
+
+        try {
+            await ValetudoBinaryCheck.check({
+                fd: fd,
+                arch: process.arch,
+                implementation: this.implementation
+            });
+        } catch (e) {
+            Logger.error("The downloaded binary can't be used", e);
+
+            try {
+                fs.closeSync(fd);
+            } catch (e) {
+                /* intentional */
+            }
+
+            try {
+                fs.unlinkSync(this.downloadPath);
+            } catch (e) {
+                /* intentional */
+            }
+
+            if (e instanceof ValetudoUpdaterError) {
+                throw e;
+            }
+
+            throw new ValetudoUpdaterError(
+                ValetudoUpdaterError.ERROR_TYPE.UNKNOWN,
+                "Error while checking the downloaded binary"
+            );
+        }
+
+        return new States.ValetudoUpdaterApplyPendingState({
+            version: this.version,
+            releaseTimestamp: this.releaseTimestamp,
+            downloadPath: this.downloadPath,
+            downloadPathFd: fd
+        });
     }
 }
 

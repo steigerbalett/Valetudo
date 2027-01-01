@@ -11,6 +11,10 @@ By default, it's polling the GitHub API, meaning that I am not able to collect a
 With the Update Channel in the Valetudo Options, you can select where updates come from:
 - MOVA 50 DE SBMOD: This modified version. It will always update to the newest release
 - Main (Original): The unmodified Valetudo. Selecting this and then updating replaces this modified version with the original
+- Custom address: The releases of any other fork on GitHub or the files in a directory on any other webserver
+
+Before a downloaded version can be installed, its checksum, its processor type and whether it supports this robot are checked.
+This doesn't protect you from malicious software. Only use sources you trust.
 
 **Note: The updater of the original will always try to update you to the next chronological release. If you're multiple releases behind,
 you will have to update multiple times in a row.**

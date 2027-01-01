@@ -27,6 +27,8 @@ ValetudoUpdaterError.ERROR_TYPE = Object.freeze({
     NO_RELEASE: "no_release",
     NO_MATCHING_BINARY: "no_matching_binary",
     INVALID_CHECKSUM: "invalid_checksum",
+    INVALID_BINARY: "invalid_binary",
+    INVALID_ADDRESS: "invalid_address",
 });
 
 

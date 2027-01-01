@@ -1480,12 +1480,20 @@ export const useUpdaterConfigurationQuery = () => {
 };
 
 export const useUpdaterConfigurationMutation = () => {
+    const queryClient = useQueryClient();
+
     return useValetudoFetchingMutation({
         queryKey: [QueryKey.UpdaterConfiguration],
         mutationFn: (updaterConfiguration: UpdaterConfiguration) => {
-            return sendUpdaterConfiguration(updaterConfiguration).then(fetchUpdaterConfiguration);
+            return sendUpdaterConfiguration(updaterConfiguration).then(() => {
+                // These depend on the channel
+                queryClient.removeQueries({queryKey: [QueryKey.UpdaterReleases]});
+
+                return fetchUpdaterConfiguration();
+            });
         },
-        onError: useOnSettingsChangeError("Updater")
+        // Also displays the reason for the backend refusing an address
+        onError: useOnCommandError("Updater")
     });
 };
 

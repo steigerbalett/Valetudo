@@ -1,3 +1,4 @@
+const CustomValetudoUpdateProvider = require("./lib/update_provider/CustomValetudoUpdateProvider");
 const fs = require("fs");
 const GithubForkValetudoUpdateProvider = require("./lib/update_provider/GithubForkValetudoUpdateProvider");
 const GithubValetudoNightlyUpdateProvider = require("./lib/update_provider/GithubValetudoNightlyUpdateProvider");
@@ -53,6 +54,9 @@ class Updater {
                 break;
             case GithubValetudoUpdateProvider.TYPE:
                 this.updateProvider = new GithubValetudoUpdateProvider();
+                break;
+            case CustomValetudoUpdateProvider.TYPE:
+                this.updateProvider = new CustomValetudoUpdateProvider(UpdateChannel.getCustomAddress(updaterConfig.updateProvider));
                 break;
             case GithubValetudoNightlyUpdateProvider.TYPE:
                 this.updateProvider = new GithubValetudoNightlyUpdateProvider();
@@ -129,7 +133,8 @@ class Updater {
             downloadPath: this.state.downloadPath,
             expectedHash: this.state.expectedHash,
             version: this.state.version,
-            releaseTimestamp: this.state.releaseTimestamp
+            releaseTimestamp: this.state.releaseTimestamp,
+            implementation: this.robot.constructor.name
         });
 
         const state = new States.ValetudoUpdaterDownloadingState({

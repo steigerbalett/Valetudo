@@ -10,14 +10,21 @@ describe("UpdateChannel", () => {
     });
 
     it("remembers the selection", () => {
-        ["github", "github_fork", "github_nightly"].forEach(type => {
+        ["github", "github_fork", "github_nightly", "custom"].forEach(type => {
             assert.strictEqual(UpdateChannel.getUpdateProviderType(UpdateChannel.getConfigForUpdateProviderType(type)), type);
         });
     });
 
     it("only stores types known to the original Valetudo", () => {
-        ["github", "github_fork"].forEach(type => {
+        ["github", "github_fork", "custom"].forEach(type => {
             assert.strictEqual(UpdateChannel.getConfigForUpdateProviderType(type).type, "github");
         });
+    });
+
+    it("keeps the custom address when switching", () => {
+        ["github", "github_fork", "github_nightly", "custom"].forEach(type => {
+            assert.strictEqual(UpdateChannel.getCustomAddress(UpdateChannel.getConfigForUpdateProviderType(type, "someone/else")), "someone/else");
+        });
+        assert.strictEqual(UpdateChannel.getCustomAddress({type: "github"}), "");
     });
 });

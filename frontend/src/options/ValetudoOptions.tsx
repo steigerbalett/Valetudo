@@ -2,6 +2,7 @@ import React from "react";
 import {
     RestartAlt as ConfigRestoreIcon,
     SystemUpdateAlt as UpdaterIcon,
+    Link as UpdateAddressIcon,
     Badge as FriendlyNameIcon,
     Equalizer as StatisticsIcon,
 } from "@mui/icons-material";
@@ -103,6 +104,10 @@ const updateProviders : Array<SelectListMenuItemOption> = [
     {
         value: "github",
         label: "Main (Original)"
+    },
+    {
+        value: "custom",
+        label: "Custom address"
     }
 ];
 
@@ -138,6 +143,38 @@ const UpdateProviderSelectListMenuItem = (): React.ReactElement => {
     );
 };
 
+const UpdateAddressEditModalListMenuItem = (): React.ReactElement | null => {
+    const {data: storedConfiguration} = useUpdaterConfigurationQuery();
+    const {mutate: updateConfiguration, isPending: configurationUpdating} = useUpdaterConfigurationMutation();
+
+    if (storedConfiguration?.updateProvider !== "custom") {
+        return null;
+    }
+
+    return (
+        <TextEditModalListMenuItem
+            isLoading={configurationUpdating}
+            value={storedConfiguration.customAddress ?? ""}
+
+            dialog={{
+                title: "Update Address",
+                description: "Enter the GitHub repository of another fork (owner/repository) or the URL of a directory containing the valetudo_release_manifest.json and the binaries. Only use sources you trust, as Valetudo has full access to the robot.",
+
+                onSave: (newValue: string) => {
+                    updateConfiguration({
+                        updateProvider: "custom",
+                        customAddress: newValue.trim()
+                    });
+                }
+            }}
+
+            icon={<UpdateAddressIcon/>}
+            primaryLabel="Update Address"
+            secondaryLabel={storedConfiguration.customAddress || "No address configured yet"}
+        />
+    );
+};
+
 const ValetudoOptions = (): React.ReactElement => {
     const [duststreamingCapabilitySupported] = useCapabilitiesSupported(
         Capability.Duststreaming,
@@ -149,6 +186,7 @@ const ValetudoOptions = (): React.ReactElement => {
             <SpacerListMenuItem key={"spacer0"}/>,
             <FriendlyNameEditModalListMenuItem key={"friendlyName"}/>,
             <UpdateProviderSelectListMenuItem key={"updateProviderSelect"}/>,
+            <UpdateAddressEditModalListMenuItem key={"updateAddress"}/>,
             <LinkListMenuItem
                 key={"analytics"}
                 url="/options/valetudo/analytics"
