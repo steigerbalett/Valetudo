@@ -57,14 +57,19 @@ Der V50 hat drei Mikrofone und einen Lautsprecher. Damit wird er zum Sprachassis
 Das Aktivierungswort erkennt der Roboter selbst. Erst danach geht Ton an Home Assistant, das auch die Antwort spricht.
 
 > [!NOTE]
-> Geprüft ist das mit einem echten Home Assistant (2026.2.3) und einem simulierten Roboter. Auf dem V50 bestätigt sind bisher nur die Mikrofone.
+> Geprüft ist das mit echtem Home Assistant (2026.2.3 und 2026.12.3, auch über https) und einem simulierten Roboter. Auf dem V50 bestätigt sind bisher nur die Mikrofone.
 
 Voraussetzung ist ein [Sprachassistent in Home Assistant](https://www.home-assistant.io/voice_control/) mit Spracherkennung und Sprachausgabe.
 
 1. In Valetudo **Optionen → Verbindungen → Sprachassistent** öffnen, **Sprachassistent eingeschaltet** anhaken und speichern
 2. **Lautsprecher testen** drücken. Es sollten vier Töne zu hören sein. Beim Sprechen schlägt der Mikrofonpegel aus
 3. „Okay Nabu“ sagen. Unter **Zuletzt erkannt** erscheinen Wort und Uhrzeit, das geht schon ohne Home Assistant
-4. In Home Assistant unter **Einstellungen → Geräte & Dienste** das gefundene ESPHome-Gerät hinzufügen und den Schlüssel aus Valetudo eintragen. Wird nichts gefunden, die Integration **ESPHome** mit der IP-Adresse des Roboters und Port `6053` hinzufügen
+4. In Home Assistant unter **Einstellungen → Geräte & Dienste** das gefundene ESPHome-Gerät hinzufügen. Wird nichts gefunden, die Integration **ESPHome** mit der IP-Adresse des Roboters und Port `6053` hinzufügen
+
+**Schlüssel:** Die Verbindung ist verschlüsselt. Den Schlüssel legt Home Assistant beim ersten Verbinden selbst fest, danach nimmt der Roboter nur noch ihn an.
+Füge den Roboter deshalb gleich nach dem Einschalten hinzu. Fragt Home Assistant trotzdem nach einem Schlüssel, steht er in Valetudo auf derselben Seite. Dort lässt er sich auch vergessen, etwa nach einem Umzug von Home Assistant.
+
+**Home Assistant mit https:** Ein eigenes Zertifikat funktioniert, der Roboter prüft es nicht. Unter **Einstellungen → System → Netzwerk** muss als URL ein Name eingetragen sein, zum Beispiel `https://homeassistant.local:8123`. Eine IP-Adresse lässt Home Assistant bei https nicht gelten, dann fehlt der Assistent am Gerät. Kennt der Roboter den Namen nicht, nimmt er die Adresse, von der Home Assistant verbunden ist.
 
 Auf der Seite des Geräts in Home Assistant gibt es dann:
 

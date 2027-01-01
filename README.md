@@ -57,14 +57,19 @@ The V50 has three microphones and a speaker. This makes it a voice assistant for
 The wake word is detected by the robot itself. Only after that, sound is sent to Home Assistant, which also speaks the answer.
 
 > [!NOTE]
-> This has been checked with a real Home Assistant (2026.2.3) and a simulated robot. So far, only the microphones are confirmed on the V50.
+> This has been checked with a real Home Assistant (2026.2.3 and 2026.12.3, also using https) and a simulated robot. So far, only the microphones are confirmed on the V50.
 
 It requires a [voice assistant in Home Assistant](https://www.home-assistant.io/voice_control/) with speech-to-text and text-to-speech.
 
 1. Open **Options → Connectivity → Voice Assistant** in Valetudo, enable **Voice assistant enabled** and save
 2. Click **Test speaker**. There should be four tones. The microphone level moves when you speak
 3. Say "Okay Nabu". The word and the time show up at **Last detected**, even without Home Assistant
-4. In Home Assistant, add the discovered ESPHome device at **Settings → Devices & services** and enter the key shown by Valetudo. If nothing was discovered, add the integration **ESPHome** using the IP address of the robot and port `6053`
+4. In Home Assistant, add the discovered ESPHome device at **Settings → Devices & services**. If nothing was discovered, add the integration **ESPHome** using the IP address of the robot and port `6053`
+
+**Encryption key:** The connection is encrypted. Home Assistant sets the key by itself the first time it connects. After that, the robot only accepts that key.
+Therefore, add the robot right after enabling the voice assistant. If Home Assistant asks for a key anyway, it is shown on the same page in Valetudo. It can also be forgotten there, for example after moving Home Assistant.
+
+**Home Assistant using https:** Your own certificate works, the robot doesn't verify it. At **Settings → System → Network**, the URL has to contain a name, such as `https://homeassistant.local:8123`. With https, Home Assistant doesn't accept an IP address there, and the device then lacks the assistant. If the robot doesn't know the name, it uses the address Home Assistant is connected from.
 
 The page of the device in Home Assistant then offers:
 
