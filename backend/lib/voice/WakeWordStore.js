@@ -41,9 +41,11 @@ function readBuiltInWakeWord(id) {
 class WakeWordStore {
     /**
      * @param {object} options
+     * @param {{httpAgent: import("http").Agent, httpsAgent: import("https").Agent}} [options.httpAgents]
      * @param {(level: string, message: string) => void} options.log
      */
     constructor(options) {
+        this.httpAgents = options.httpAgents;
         this.log = options.log;
 
         /** @type {Map<string, AvailableWakeWord>} */
@@ -145,7 +147,8 @@ class WakeWordStore {
                 responseType: "arraybuffer",
                 timeout: DOWNLOAD_TIMEOUT,
                 maxContentLength: maxSize,
-                proxy: false
+                proxy: false,
+                ...this.httpAgents
             });
 
             return Buffer.from(response.data);

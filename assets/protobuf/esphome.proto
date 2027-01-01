@@ -35,6 +35,15 @@ message DeviceInfoResponse {
   optional string friendly_name = 13;
   optional uint32 voice_assistant_feature_flags = 17;
   optional bool api_encryption_supported = 19;
+  optional bool api_encryption_provisionable = 26;
+}
+
+message NoiseEncryptionSetKeyRequest {
+  optional bytes key = 1;
+}
+
+message NoiseEncryptionSetKeyResponse {
+  optional bool success = 1;
 }
 
 message ListEntitiesSwitchResponse {

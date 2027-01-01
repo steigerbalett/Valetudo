@@ -147,7 +147,7 @@
       "tags": [
         "VoiceAssistant"
       ],
-      "summary": "Play a sound to test the speaker",
+      "summary": "Play a sound to test the speaker or forget the encryption key, so that Home Assistant sets a new one",
       "requestBody": {
         "content": {
           "application/json": {
@@ -160,7 +160,8 @@
                 "action": {
                   "type": "string",
                   "enum": [
-                    "test_speaker"
+                    "test_speaker",
+                    "forget_encryption_key"
                   ]
                 }
               }

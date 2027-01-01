@@ -86,9 +86,12 @@ class VoiceAssistantManager {
             listenWhileCleaning: changes.listenWhileCleaning
         };
 
-        if (config.enabled && config.encryptionKey === "") {
-            config.encryptionKey = ESPHomeServer.GENERATE_ENCRYPTION_KEY();
-            config.activeWakeWords = [DEFAULT_WAKE_WORD];
+        if (config.enabled && !config.hasBeenEnabled) {
+            config.hasBeenEnabled = true;
+
+            if (config.activeWakeWords.length === 0) {
+                config.activeWakeWords = [DEFAULT_WAKE_WORD];
+            }
         }
 
         this.config.set("voiceAssistant", config);
@@ -99,6 +102,20 @@ class VoiceAssistantManager {
             wakeSound: changes.wakeSound
         });
         this.updateSuspended();
+    }
+
+    /**
+     * Home Assistant will set a new one the next time it connects
+     *
+     * @public
+     */
+    forgetEncryptionKey() {
+        this.config.set("voiceAssistant", {
+            ...this.getConfig(),
+            encryptionKey: ""
+        });
+
+        this.restart();
     }
 
     /**
@@ -171,9 +188,6 @@ class VoiceAssistantManager {
             return;
         }
 
-        const name = Tools.GET_ZEROCONF_HOSTNAME().replace(".local", "");
-        const macAddress = Tools.GET_NETWORK_INTERFACE_MACS_FROM_NODEJS()[0] ?? "02:00:00:00:00:00";
-
         this.isSuspended = this.shouldBeSuspended();
         const startedAt = Date.now();
         // It has to be require.resolve, as it would otherwise be missing in the binaries
@@ -218,9 +232,9 @@ class VoiceAssistantManager {
                     wakeSound: config.wakeSound
                 },
                 deviceInfo: {
-                    name: name,
+                    name: this.getNodeName(),
                     friendly_name: this.valetudoHelper.getFriendlyName(),
-                    mac_address: macAddress.toUpperCase(),
+                    mac_address: this.getMacAddress().toUpperCase(),
                     esphome_version: Tools.GET_VALETUDO_VERSION(),
                     compilation_time: Tools.GET_BUILD_TIMESTAMP(),
                     manufacturer: this.robot.getManufacturer(),
@@ -230,18 +244,44 @@ class VoiceAssistantManager {
             }
         });
 
+        this.advertise();
+    }
+
+    /**
+     * @private
+     * @returns {string}
+     */
+    getNodeName() {
+        return Tools.GET_ZEROCONF_HOSTNAME().replace(".local", "");
+    }
+
+    /**
+     * @private
+     * @returns {string}
+     */
+    getMacAddress() {
+        return Tools.GET_NETWORK_INTERFACE_MACS_FROM_NODEJS()[0] ?? "02:00:00:00:00:00";
+    }
+
+    /**
+     * @private
+     */
+    advertise() {
+        // With the first one, Home Assistant asks for the key
+        const encryptionProperty = this.getConfig().encryptionKey !== "" ? "api_encryption" : "api_encryption_supported";
+
         this.networkAdvertisementManager.setAdditionalServices([{
-            name: name,
+            name: this.getNodeName(),
             type: "esphomelib",
             port: ESPHomeServer.DEFAULT_PORT,
             txt: {
                 friendly_name: this.valetudoHelper.getFriendlyName(),
                 version: Tools.GET_VALETUDO_VERSION(),
-                mac: macAddress.replaceAll(":", "").toLowerCase(),
+                mac: this.getMacAddress().replaceAll(":", "").toLowerCase(),
                 platform: "Valetudo",
                 board: this.robot.getModelName(),
                 network: "wifi",
-                api_encryption: "Noise_NNpsk0_25519_ChaChaPoly_SHA256"
+                [encryptionProperty]: "Noise_NNpsk0_25519_ChaChaPoly_SHA256"
             }
         }]);
     }
@@ -254,6 +294,13 @@ class VoiceAssistantManager {
         switch (message.type) {
             case "log":
                 Logger[message.level](`Voice assistant: ${message.message}`);
+                break;
+            case "encryptionKey":
+                this.config.set("voiceAssistant", {
+                    ...this.getConfig(),
+                    encryptionKey: message.encryptionKey
+                });
+                this.advertise();
                 break;
             case "settings":
                 this.config.set("voiceAssistant", {

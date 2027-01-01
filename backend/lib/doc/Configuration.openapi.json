@@ -351,7 +351,10 @@
           },
           "encryptionKey": {
             "type": "string",
-            "description": "base64. Generated the first time this is enabled"
+            "description": "base64. Set by Home Assistant the first time it connects"
+          },
+          "hasBeenEnabled": {
+            "type": "boolean"
           },
           "activeWakeWords": {
             "type": "array",

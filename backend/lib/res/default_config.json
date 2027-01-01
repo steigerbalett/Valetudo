@@ -75,6 +75,7 @@
     },
     "voiceAssistant": {
         "enabled": false,
+        "hasBeenEnabled": false,
         "encryptionKey": "",
         "microphoneGain": 24,
         "wakeSound": true,

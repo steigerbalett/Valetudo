@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import {
     ContentCopy as CopyIcon,
+    LinkOff as ForgetKeyIcon,
     Mic as VoiceAssistantIcon,
     MicOff as NotListeningIcon,
     VolumeUp as SpeakerIcon
@@ -23,15 +24,18 @@ import React from "react";
 import {
     useVoiceAssistantConfigurationMutation,
     useVoiceAssistantConfigurationQuery,
+    useVoiceAssistantForgetEncryptionKeyMutation,
     useVoiceAssistantSpeakerTestMutation,
     useVoiceAssistantStatusQuery,
     VoiceAssistantStatus
 } from "../../api";
+import ConfirmationDialog from "../../components/ConfirmationDialog";
 import DetailPageHeaderRow from "../../components/DetailPageHeaderRow";
 import InfoBox from "../../components/InfoBox";
 import PaperContainer from "../../components/PaperContainer";
 
 const STATUS_REFETCH_INTERVAL = 1_000;
+const CONFIGURATION_REFETCH_INTERVAL = 5_000;
 const MIN_LEVEL = -80;
 const MAX_LEVEL = 0;
 
@@ -125,10 +129,11 @@ const VoiceAssistant = (): React.ReactElement => {
         data: configuration,
         isPending: configurationPending,
         isError: configurationError,
-    } = useVoiceAssistantConfigurationQuery();
+    } = useVoiceAssistantConfigurationQuery(CONFIGURATION_REFETCH_INTERVAL);
 
     const {mutate: updateConfiguration, isPending: configurationUpdating} = useVoiceAssistantConfigurationMutation();
     const {mutate: testSpeaker, isPending: speakerTesting} = useVoiceAssistantSpeakerTestMutation();
+    const {mutate: forgetEncryptionKey, isPending: encryptionKeyForgetting} = useVoiceAssistantForgetEncryptionKeyMutation();
 
     const [enabled, setEnabled] = React.useState(false);
     const [microphoneGain, setMicrophoneGain] = React.useState(0);
@@ -136,6 +141,8 @@ const VoiceAssistant = (): React.ReactElement => {
     const [listenWhileCleaning, setListenWhileCleaning] = React.useState(false);
 
     const [configurationModified, setConfigurationModified] = React.useState<boolean>(false);
+
+    const [forgetKeyDialogOpen, setForgetKeyDialogOpen] = React.useState<boolean>(false);
 
     const keyInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -254,12 +261,38 @@ const VoiceAssistant = (): React.ReactElement => {
                                     >
                                         <CopyIcon/>
                                     </IconButton>
+                                    <IconButton
+                                        title="Forget encryption key"
+                                        loading={encryptionKeyForgetting}
+                                        onClick={() => {
+                                            setForgetKeyDialogOpen(true);
+                                        }}
+                                    >
+                                        <ForgetKeyIcon/>
+                                    </IconButton>
                                 </InputAdornment>
                             )
                         }
                     }}
                 />
             }
+            {
+                configuration.encryptionKey === "" && configuration.enabled &&
+                <Typography>
+                    Home Assistant sets the encryption key by itself the first time it connects.
+                </Typography>
+            }
+            <ConfirmationDialog
+                title="Forget encryption key?"
+                text="The next Home Assistant that connects sets a new one. If this robot was already added there, you have to confirm in Home Assistant that it should be connected again."
+                open={forgetKeyDialogOpen}
+                onClose={() => {
+                    setForgetKeyDialogOpen(false);
+                }}
+                onAccept={() => {
+                    forgetEncryptionKey();
+                }}
+            />
 
             <InfoBox
                 boxShadow={5}

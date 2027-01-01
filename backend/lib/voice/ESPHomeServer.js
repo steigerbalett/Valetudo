@@ -1,22 +1,25 @@
-const crypto = require("crypto");
 const ESPHomeConnection = require("./ESPHomeConnection");
 const EventEmitter = require("events").EventEmitter;
 const net = require("net");
 const NoiseSession = require("./NoiseSession");
 
 const MAX_CONNECTIONS = 5;
+const KEY_CHANGE_DELAY = 200;
 
 /**
  * The server's side of the ESPHome native API, which is how Home Assistant talks to voice satellites.
- * Only the parts that are required for that exist here, and it only accepts encrypted connections.
+ * Only the parts that are required for that exist here.
  *
- * Emits "message" (name, content, connection), "statesRequested" (connection) and "voiceClientChanged"
+ * The first client sets the encryption key. Until then, the only thing it gets is information about the device.
+ * After that, only connections that are encrypted with that key are accepted.
+ *
+ * Emits "message" (name, content, connection), "statesRequested" (connection), "voiceClientChanged" and "keyChanged" (key)
  */
 class ESPHomeServer extends EventEmitter {
     /**
      * @param {object} options
      * @param {number} options.port
-     * @param {string} options.encryptionKey base64
+     * @param {string} options.encryptionKey base64. Empty if there is none yet
      * @param {object} options.deviceInfo As defined for DeviceInfoResponse
      * @param {Array<[string, object]>} options.entities
      * @param {(level: string, message: string) => void} options.log
@@ -25,14 +28,11 @@ class ESPHomeServer extends EventEmitter {
         super();
 
         this.port = options.port;
-        this.key = Buffer.from(options.encryptionKey, "base64");
+        /** @type {Buffer|undefined} */
+        this.key = options.encryptionKey !== "" ? ESPHomeServer.PARSE_ENCRYPTION_KEY(options.encryptionKey) : undefined;
         this.deviceInfo = options.deviceInfo;
         this.entities = options.entities;
         this.log = options.log;
-
-        if (this.key.length !== NoiseSession.KEY_LENGTH) {
-            throw new Error("Invalid encryption key");
-        }
 
         /** @type {Set<ESPHomeConnection>} */
         this.connections = new Set();
@@ -139,7 +139,11 @@ class ESPHomeServer extends EventEmitter {
                 connection.send("PingResponse");
                 break;
             case "DeviceInfoRequest":
-                connection.send("DeviceInfoResponse", this.deviceInfo);
+                connection.send("DeviceInfoResponse", {
+                    ...this.deviceInfo,
+                    api_encryption_supported: true,
+                    api_encryption_provisionable: this.key === undefined
+                });
                 break;
             case "ListEntitiesRequest":
                 this.entities.forEach(([type, entity]) => {
@@ -147,20 +151,65 @@ class ESPHomeServer extends EventEmitter {
                 });
                 connection.send("ListEntitiesDoneResponse");
                 break;
+            case "NoiseEncryptionSetKeyRequest":
+                this.handleSetKey(connection, content.key);
+                break;
             case "SubscribeStatesRequest":
                 connection.wantsStates = true;
                 this.emit("statesRequested", connection);
                 break;
             case "SubscribeVoiceAssistantRequest":
-                if (content.subscribe) {
+                if (content.subscribe && connection.key !== undefined) {
                     this.setVoiceClient(connection);
                 } else if (this.voiceClient === connection) {
                     this.setVoiceClient(undefined);
                 }
                 break;
             default:
-                this.emit("message", name, content, connection);
+                if (connection.key !== undefined) {
+                    this.emit("message", name, content, connection);
+                }
         }
+    }
+
+    /**
+     * @private
+     * @param {ESPHomeConnection} connection
+     * @param {Uint8Array} [encodedKey] base64 as well. Empty if the device gets removed from Home Assistant
+     */
+    handleSetKey(connection, encodedKey) {
+        let key;
+        try {
+            // Another client might have been faster
+            if (connection.key !== this.key) {
+                throw new Error("There already is a key");
+            }
+
+            if (encodedKey?.length > 0) {
+                key = ESPHomeServer.PARSE_ENCRYPTION_KEY(Buffer.from(encodedKey).toString("latin1"));
+            } else if (this.key === undefined) {
+                throw new Error("There is no key to remove");
+            }
+        } catch (err) {
+            this.log("warn", `Refused the encryption key from ${connection.address}: ${err.message}`);
+            connection.send("NoiseEncryptionSetKeyResponse", {success: false});
+
+            return;
+        }
+
+        this.key = key;
+        this.log("info", `Encryption key was ${key !== undefined ? "set" : "removed"} by ${connection.address}`);
+        this.emit("keyChanged", key?.toString("base64") ?? "");
+        connection.send("NoiseEncryptionSetKeyResponse", {success: true});
+
+        // Everyone has to connect again using the new key
+        const outdatedConnections = [...this.connections];
+        setTimeout(() => {
+            outdatedConnections.forEach(outdatedConnection => {
+                outdatedConnection.send("DisconnectRequest");
+                outdatedConnection.socket.end();
+            });
+        }, KEY_CHANGE_DELAY);
     }
 
     /**
@@ -180,6 +229,14 @@ class ESPHomeServer extends EventEmitter {
      */
     hasVoiceClient() {
         return this.voiceClient !== undefined;
+    }
+
+    /**
+     * @public
+     * @returns {string|undefined}
+     */
+    getVoiceClientAddress() {
+        return this.voiceClient?.address;
     }
 
     /**
@@ -206,10 +263,19 @@ class ESPHomeServer extends EventEmitter {
 
     /**
      * @public
-     * @returns {string}
+     * @param {string} encodedKey base64
+     * @returns {Buffer}
      */
-    static GENERATE_ENCRYPTION_KEY() {
-        return crypto.randomBytes(NoiseSession.KEY_LENGTH).toString("base64");
+    static PARSE_ENCRYPTION_KEY(encodedKey) {
+        const key = Buffer.from(encodedKey, "base64");
+
+        if (key.length !== NoiseSession.KEY_LENGTH || key.every(byte => {
+            return byte === 0;
+        })) {
+            throw new Error("Invalid encryption key");
+        }
+
+        return key;
     }
 }
 
