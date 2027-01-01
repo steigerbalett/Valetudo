@@ -23,6 +23,15 @@ class ValetudoUpdateProvider {
     }
 
     /**
+     * The ones that can be selected manually. Older ones might not support the robot, which is why there are none by default.
+     *
+     * @return {Promise<Array<import("./ValetudoRelease")>>}
+     */
+    async fetchSelectableReleases() {
+        return [];
+    }
+
+    /**
      * @abstract
      * @param {import("./ValetudoRelease")} release
      * @return {Promise<Array<import("./ValetudoReleaseBinary")>>}

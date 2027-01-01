@@ -21,19 +21,31 @@ describe("GithubForkValetudoUpdateProvider", () => {
     const provider = new GithubForkValetudoUpdateProvider();
     const getVersions = (data) => provider.parseReleaseOverviewApiResponse(data).map(r => r.version);
 
-    it("only offers the newest release", () => {
+    it("sorts the releases by their version", () => {
         assert.deepStrictEqual(getVersions([
             release("2026.12.0-DESB02", "2027-01-02T00:00:00Z"),
             release("2026.12.0-DESB10", "2027-01-01T00:00:00Z"),
             release("2026.12.0-DESB09", "2027-01-03T00:00:00Z"),
-        ]), ["2026.12.0-DESB10"]);
+        ]), ["2026.12.0-DESB10", "2026.12.0-DESB09", "2026.12.0-DESB02"]);
+    });
+
+    it("only offers the newest release as an update", async () => {
+        const provider = new GithubForkValetudoUpdateProvider();
+        provider.fetchSelectableReleases = async () => {
+            return provider.parseReleaseOverviewApiResponse([
+                release("2026.12.0-DESB02", "2027-01-02T00:00:00Z"),
+                release("2026.12.0-DESB03", "2027-01-03T00:00:00Z"),
+            ]);
+        };
+
+        assert.deepStrictEqual((await provider.fetchReleases()).map(r => r.version), ["2026.12.0-DESB03"]);
     });
 
     it("considers the version of Valetudo first", () => {
         assert.deepStrictEqual(getVersions([
             release("2026.12.0-DESB25", "2027-03-01T00:00:00Z"),
             release("2027.2.0-DESB01", "2027-02-01T00:00:00Z"),
-        ]), ["2027.2.0-DESB01"]);
+        ]), ["2027.2.0-DESB01", "2026.12.0-DESB25"]);
     });
 
     it("ignores drafts and everything that isn't a release of this fork", () => {

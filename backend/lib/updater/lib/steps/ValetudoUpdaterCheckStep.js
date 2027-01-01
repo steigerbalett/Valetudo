@@ -15,6 +15,7 @@ class ValetudoUpdaterCheckStep extends ValetudoUpdaterStep {
      * @param {object} options.architectures
      * @param {number} options.spaceRequired
      * @param {boolean} options.force
+     * @param {string} [options.version] A specific one instead of the next one
      * @param {import("../../../core/ValetudoRobot")} options.robot
      * @param {import("../update_provider/ValetudoUpdateProvider")} options.updateProvider
      */
@@ -25,6 +26,7 @@ class ValetudoUpdaterCheckStep extends ValetudoUpdaterStep {
         this.architectures = options.architectures;
         this.spaceRequired = options.spaceRequired;
         this.force = options.force;
+        this.version = options.version;
 
         this.robot = options.robot;
         this.updateProvider = options.updateProvider;
@@ -73,7 +75,13 @@ class ValetudoUpdaterCheckStep extends ValetudoUpdaterStep {
 
         let releases;
         try {
-            releases = await this.updateProvider.fetchReleases();
+            if (this.version !== undefined) {
+                releases = (await this.updateProvider.fetchSelectableReleases()).filter(release => {
+                    return release.version === this.version;
+                });
+            } else {
+                releases = await this.updateProvider.fetchReleases();
+            }
         } catch (e) {
             Logger.error("Error while fetching releases", e);
 
@@ -83,7 +91,7 @@ class ValetudoUpdaterCheckStep extends ValetudoUpdaterStep {
             );
         }
 
-        const releaseToDownload = UpdaterUtils.determineReleaseToDownload(releases, currentVersion, this.force);
+        const releaseToDownload = UpdaterUtils.determineReleaseToDownload(releases, currentVersion, this.force || this.version !== undefined);
         if (releaseToDownload.updateRequired === false) {
             let changelog;
 

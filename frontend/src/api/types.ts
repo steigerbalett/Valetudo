@@ -581,6 +581,16 @@ export interface UpdaterConfiguration {
     updateProvider: "github" | "github_fork" | "github_nightly";
 }
 
+export interface UpdaterRelease {
+    version: string;
+    releaseTimestamp: string;
+}
+
+export interface UpdaterCommand {
+    action: "check" | "download" | "apply";
+    version?: string;
+}
+
 export interface UpdaterStateMetaData {
     progress: number | undefined;
 }

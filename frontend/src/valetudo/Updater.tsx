@@ -36,6 +36,7 @@ import gfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import PaperContainer from "../components/PaperContainer";
 import {UpdaterHelp} from "./res/UpdaterHelp";
+import UpdaterVersionSelection from "./UpdaterVersionSelection";
 import DetailPageHeaderRow from "../components/DetailPageHeaderRow";
 
 const Updater = (): React.ReactElement => {
@@ -262,6 +263,15 @@ const UpdaterControls : React.FunctionComponent<{ state: UpdaterState}> = ({
                     (
                         state.__class === "ValetudoUpdaterIdleState" ||
                         state.__class === "ValetudoUpdaterErrorState" ||
+                        state.__class === "ValetudoUpdaterNoUpdateRequiredState" ||
+                        state.__class === "ValetudoUpdaterApprovalPendingState"
+                    ) &&
+                        <UpdaterVersionSelection busyState={state.busy}/>
+                }
+                {
+                    (
+                        state.__class === "ValetudoUpdaterIdleState" ||
+                        state.__class === "ValetudoUpdaterErrorState" ||
                         state.__class === "ValetudoUpdaterNoUpdateRequiredState"
                     ) &&
                         <StartUpdateControls busyState={state.busy}/>
@@ -296,7 +306,7 @@ const StartUpdateControls: React.FunctionComponent<{
             variant="outlined"
             disabled={busyState}
             onClick={() => {
-                sendCommand("check");
+                sendCommand({action: "check"});
             }}
             sx={{mt: 1, mb: 1}}
         >
@@ -339,7 +349,7 @@ const DownloadUpdateControls: React.FunctionComponent<{
                     setDialogOpen(false);
                 }}
                 onAccept={() => {
-                    sendCommand("download");
+                    sendCommand({action: "download"});
                 }}
             />
         </>
@@ -376,7 +386,7 @@ const ApplyUpdateControls: React.FunctionComponent<{
                     setDialogOpen(false);
                 }}
                 onAccept={() => {
-                    sendCommand("apply");
+                    sendCommand({action: "apply"});
                 }}
             />
         </>
