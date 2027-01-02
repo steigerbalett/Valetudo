@@ -394,7 +394,7 @@ class DreameMapSegmentCleaningSettingsControlCapability extends MapSegmentCleani
         const reportedSettings = this.robot.state.map.metaData.dreameSegmentCleaningSettings;
 
         if (!reportedSettings) {
-            throw new Error("The robot did not report the settings of the segments yet");
+            throw new Error("The robot has not sent its saved map yet");
         }
 
         return Object.fromEntries(this.robot.state.map.getSegments().map(({id}) => {
