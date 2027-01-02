@@ -296,6 +296,7 @@
     "Error loading status.": "Errore durante il caricamento dello stato.",
     "Error loading the detergent configuration.": "Errore durante il caricamento della configurazione dei detergenti.",
     "Error loading the room settings. The robot might not have reported them yet.": "Errore durante il caricamento delle impostazioni delle stanze. Forse il robot non le ha ancora comunicate.",
+    "The robot has not sent its saved map yet": "Il robot non ha ancora inviato la sua mappa salvata",
     "Error loading timers": "Errore durante il caricamento dei timer",
     "Error loading Updater state": "Errore durante il caricamento dello stato dell'aggiornamento",
     "Error loading voice pack management state.": "Errore durante il caricamento dello stato dei pacchetti vocali.",
