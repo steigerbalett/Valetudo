@@ -296,6 +296,7 @@
     "Error loading status.": "Fel när statusen skulle läsas in.",
     "Error loading the detergent configuration.": "Fel när konfigurationen för rengöringsmedel skulle läsas in.",
     "Error loading the room settings. The robot might not have reported them yet.": "Fel när rumsinställningarna skulle läsas in. Roboten har kanske inte rapporterat dem än.",
+    "The robot has not sent its saved map yet": "Roboten har inte skickat sin sparade karta än",
     "Error loading timers": "Fel när timrarna skulle läsas in",
     "Error loading Updater state": "Fel när uppdateringens status skulle läsas in",
     "Error loading voice pack management state.": "Fel när röstpaketens status skulle läsas in.",

@@ -296,6 +296,7 @@
     "Error loading status.": "Status konnte nicht geladen werden.",
     "Error loading the detergent configuration.": "Konfiguration der Reiniger konnte nicht geladen werden.",
     "Error loading the room settings. The robot might not have reported them yet.": "Raumeinstellungen konnten nicht geladen werden. Vielleicht hat der Roboter sie noch nicht gemeldet.",
+    "The robot has not sent its saved map yet": "Der Roboter hat seine gespeicherte Karte noch nicht gesendet",
     "Error loading timers": "Timer konnten nicht geladen werden",
     "Error loading Updater state": "Zustand des Updaters konnte nicht geladen werden",
     "Error loading voice pack management state.": "Zustand der Sprachpakete konnte nicht geladen werden.",
