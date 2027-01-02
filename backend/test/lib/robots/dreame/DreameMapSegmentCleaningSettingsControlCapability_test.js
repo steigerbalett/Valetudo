@@ -142,8 +142,28 @@ describe("DreameMapSegmentCleaningSettingsControlCapability", () => {
         await assert.rejects(robot.capability.setConfiguration(configuration), /during a cleanup/);
 
         await assert.rejects(new FakeSettingsRobot({"4.26": 0}, {"1": [1, 2]}).capability.getConfiguration(), /Unknown format/);
-        await assert.rejects(new FakeSettingsRobot({"4.26": 0}).capability.getConfiguration(), /did not report/);
+        await assert.rejects(new FakeSettingsRobot({"4.26": 0}).capability.getConfiguration(), /not sent its saved map/);
         await assert.rejects(new FakeSettingsRobot({}, {}).capability.getConfiguration());
+    });
+
+    it("uses the defaults of the firmware if there is nothing stored for the saved map", async () => {
+        const parse = async (name) => {
+            const data = await fs.promises.readFile(path.join(__dirname, "res/map", name));
+
+            return DreameMapParser.PARSE(await DreameMapParser.PREPROCESS(data));
+        };
+
+        const map = await parse("l10su_3031_giant.bin");
+        assert.deepStrictEqual(map.metaData.dreameSegmentCleaningSettings, {});
+
+        const robot = new FakeSettingsRobot({"4.26": 1}, map.metaData.dreameSegmentCleaningSettings);
+        const configuration = await robot.capability.getConfiguration();
+        assert.deepStrictEqual(configuration.segments[0], {
+            id: "1", name: "Kitchen", mode: "vacuum_and_mop", fanSpeed: "medium", waterGrade: "medium", iterations: 1
+        });
+
+        // Older firmwares neither have a rotation nor these settings
+        assert.strictEqual((await parse("1c_1096_fullcleanup.bin")).metaData.dreameSegmentCleaningSettings, undefined);
     });
 
     it("finds the settings in the map without exposing them", async () => {

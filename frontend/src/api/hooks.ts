@@ -1707,7 +1707,8 @@ export const useMapSegmentCleaningSettingsQuery = (enabled = true) => {
         enabled: enabled,
         staleTime: 0,
         refetchInterval: (query) => {
-            return query.state.data?.suspended ? 15_000 : false;
+            // After a restart, it may take a while until the robot sends its map
+            return query.state.data?.suspended || query.state.status === "error" ? 15_000 : false;
         }
     });
 };

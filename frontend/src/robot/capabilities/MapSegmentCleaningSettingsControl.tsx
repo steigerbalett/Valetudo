@@ -62,6 +62,10 @@ const getPresetOptions = (presets: Array<PresetValue>) => {
     });
 };
 
+const getErrorMessage = (error: any): string => {
+    return typeof error?.response?.data === "string" ? error.response.data : `${error?.message ?? error}`;
+};
+
 const RoomSettings: FunctionComponent<{
     segment: MapSegmentCleaningSettings,
     properties: MapSegmentCleaningSettingsProperties,
@@ -110,7 +114,7 @@ const RoomSettings: FunctionComponent<{
 const MapSegmentCleaningSettingsControl: FunctionComponent = () => {
     const {
         data: configuration,
-        isError: configurationError,
+        error: configurationError,
         isFetching: configurationFetching,
         refetch: refetchConfiguration
     } = useMapSegmentCleaningSettingsQuery();
@@ -148,9 +152,14 @@ const MapSegmentCleaningSettingsControl: FunctionComponent = () => {
                     <Box sx={{width: {xs: "100%", sm: "80%"}, mx: "auto", mt: 2}}>
                         {
                             configurationError &&
-                            <Typography color="error">
-                                Error loading the room settings. The robot might not have reported them yet.
-                            </Typography>
+                            <>
+                                <Typography color="error">
+                                    Error loading the room settings. The robot might not have reported them yet.
+                                </Typography>
+                                <Typography variant="body2" color="textSecondary" sx={{mb: 2}}>
+                                    {getErrorMessage(configurationError)}
+                                </Typography>
+                            </>
                         }
                         {
                             editConfig && properties &&

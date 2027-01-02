@@ -92,6 +92,10 @@ class DreameMapParser {
 
             if (additionalData.cleanset !== undefined) {
                 segmentCleaningSettings = DreameMapParser.PARSE_SEGMENT_CLEANING_SETTINGS(additionalData.cleanset);
+            } else if (additionalData.ris === 2 && additionalData.mra !== undefined) {
+                // Newer firmwares leave them out if there is nothing stored for any segment of the saved map.
+                // The rotation (mra) is only there if the saved map is known, so this isn't just a frame without them
+                segmentCleaningSettings = {};
             }
 
             if (additionalData.curid !== undefined) {
